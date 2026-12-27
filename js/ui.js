@@ -2054,7 +2054,10 @@ document.addEventListener('click', e => {
     b.checked ? S.sel.add(id) : S.sel.delete(id);
     return paintSel();
   }
-  if ((b = q('.row'))) return b.dataset.id === S.cur ? toggle() : playRow(b.dataset.id, b.parentElement);
+  if ((b = q('.row'))) {
+    if (SLIM) $('q').blur(); // the keyboard goes away, so you see the player
+    return b.dataset.id === S.cur ? toggle() : playRow(b.dataset.id, b.parentElement);
+  }
 });
 document.addEventListener('contextmenu', e => {
   const r = e.target.closest('.row');

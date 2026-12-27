@@ -558,10 +558,11 @@ const glowC = (c, l, k = 1) => {
 // ============================================================ THE WAVEFORM
 // Big player: now is always in the middle, right under the play button, and you pull the wave to move in the song.
 // Bar at the bottom of the Mac page: the whole song at once. Its middle lies under the buttons, so the wave leaves room there and no second of the song is hidden.
-const durNow = () => (S.cue ? S.cue.d : PHONE && waitK ? 0 : au.duration && isFinite(au.duration) ? au.duration : 0),
+const heard = () => (PHONE && Swap.a) || au, // the player you hear right now
+  durNow = () => (S.cue ? S.cue.d : PHONE && waitK ? 0 : heard().duration && isFinite(heard().duration) ? heard().duration : 0),
   posNow = () => {
     const d = durNow();
-    return !d || !S.cur ? 0 : clamp((S.cue ? S.cue.p : au.currentTime) / d);
+    return !d || !S.cur ? 0 : clamp((S.cue ? S.cue.p : heard().currentTime) / d);
   };
 const PITCH = PHONE ? 9 : 10,
   rollN = () => S.wave?.length || 240;
@@ -687,8 +688,10 @@ function paintWave() {
     if (e?.type === 'pointerup') {
       const D = durNow();
       if (!d.go && d.full) {
-        const r = d.w.getBoundingClientRect();
-        d.p = clamp(d.p0 + (e.clientX - r.left - r.width / 2) / (rollN() * PITCH));
+        const r = d.w.getBoundingClientRect(),
+          k = e.clientX - r.left - r.width / 2;
+        if (Math.abs(k) < 16) return paintSeek(); // a touch on the line where the song is now: it just goes on
+        d.p = clamp(d.p0 + k / (rollN() * PITCH));
       }
       if (D) {
         if (S.cue) S.cue.p = d.p * D;
@@ -761,7 +764,7 @@ const Viz = {
       k = ++this.job;
     this.sp = null;
     try {
-      const d = await Ear.decode(t);
+      const d = await Heavy.run('picture', () => (k === this.job ? Ear.decode(t) : {}));
       if (!d.whole || k !== this.job) return;
       const x = d.pcm,
         F = Math.floor(x.length / 640),
@@ -834,13 +837,13 @@ const Viz = {
         return Math.pow(m / 255, 1.9) * (1 + i * 0.035);
       };
     } else if (run && this.sp && this.id === S.cur) {
-      const f = au.currentTime * 25,
+      const f = heard().currentTime * 25,
         a = Math.min(Math.floor(f), this.sp.length / 16 - 2) * 16,
         q = f % 1;
       if (a >= 0) v = i => Math.pow((this.sp[a + i] * (1 - q) + this.sp[a + 16 + i] * q) / 255, 1.7);
     } else if (run) {
       const l = level(),
-        c = au.currentTime;
+        c = heard().currentTime;
       v = i => clamp(l * (1.5 + 1.1 * Math.sin(c * (2.1 + i * 0.37) + i * 1.9)));
     }
     let m = 0;
@@ -1276,6 +1279,7 @@ const repaintTimer = () => {
 function setRate(r) {
   S.rate = r;
   if (PHONE) {
+    Swap.end();
     au.defaultPlaybackRate = au.playbackRate = r;
     placeNow();
   } else decks.forEach(d => (d.playbackRate = r));

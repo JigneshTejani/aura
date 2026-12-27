@@ -27,7 +27,36 @@ const REP = [],
   rep = m => {
     REP.push(new Date().toTimeString().slice(0, 8) + ' ' + String(m).slice(0, 260));
     if (REP.length > 300) REP.splice(0, 60);
-  }; // what happened, for "Copy report". Never holds keys.
+    if (PHONE)
+      try {
+        localStorage.setItem('aura-log', JSON.stringify(REP.slice(-60)));
+      } catch {}
+  }; // what happened, for "Copy report". Never holds keys. It is kept, so it also tells what was before iOS closed the app.
+// A mark that Aura Player is open. When it is still there at the next start, iOS closed the app without a word.
+let alive = () => {};
+function aliveOn() {
+  const K = 'aura-open',
+    put = v => {
+      try {
+        localStorage.setItem(K, JSON.stringify(v));
+      } catch {}
+    };
+  let o = null;
+  try {
+    REP.push(...JSON.parse(localStorage.getItem('aura-log') || '[]'));
+    o = JSON.parse(localStorage.getItem(K) || 'null');
+  } catch {}
+  const sec = o ? Math.round((Date.now() - o.t) / 1000) : 0;
+  rep(
+    'start' +
+      (o && !o.off ? `, iOS closed the app ${sec} s ago${o.on ? ' while a song played' : ''}${o.w ? ', busy with ' + o.w : ''}` : ''),
+  );
+  if (o && !o.off && o.on && sec < 90) setTimeout(() => toast('iPhone closed Aura Player for a moment. Tap Play to go on.'), 1500);
+  alive = off => put({ t: Date.now(), on: !!waitK || !au.paused, w: Heavy.now, off: off === true || document.hidden });
+  addEventListener('pagehide', () => alive(true));
+  document.addEventListener('visibilitychange', () => alive());
+  alive();
+}
 
 // ---------------- The list of songs: path -> i: Drive id, n: size, m: changed, h: checksum, k: name on the phone, s: saved here, u: waits to go to Drive
 let LIB = { v: 1, root: '', name: 'Music', at: 0, dirs: {}, files: {} },
@@ -188,14 +217,15 @@ const boxDir = {
 // ---------------- The phone's storage. A helper thread writes, so a long mix never fills the memory and a broken download goes on where it stopped.
 let songD = null;
 const songDir = async () => (songD ||= await (await navigator.storage.getDirectory()).getDirectoryHandle('songs', { create: true }));
-const DISK_JS = `let D;const dir=async()=>D||=await(await navigator.storage.getDirectory()).getDirectoryHandle('songs',{create:true}),run=new Map();
+const DISK_JS = `let D;const dir=async()=>D||=await(await navigator.storage.getDirectory()).getDirectoryHandle('songs',{create:true}),run=new Map(),parts=new Map();
 const soft=async h=>{let n=(await h.getFile()).size;const w=await h.createWritable({keepExistingData:true});return{getSize:()=>n,truncate:async x=>{await w.truncate(x);n=x;},write:async(u,o)=>{await w.write({type:'write',position:o.at,data:u});n=Math.max(n,o.at+u.length);return u.length;},flush(){},close:()=>w.close()};};
 let way;const probe=async()=>{const d=await dir(),h=await d.getFileHandle('probe',{create:true});try{const a=await h.createSyncAccessHandle();await a.close();return 1;}catch(e){return e.name==='NotSupportedError'||e.name==='TypeError'?2:1;}finally{d.removeEntry('probe').catch(()=>{});}};
 const open=async k=>{const fast=await(way||=probe())===1,h=await(await dir()).getFileHandle(k,{create:true});if(!fast)return soft(h);for(let i=0;;i++)try{return await h.createSyncAccessHandle();}catch(e){if(i>5||!/NoModificationAllowed|InvalidState/.test(e.name))throw e;await new Promise(r=>setTimeout(r,300));}};
 const pour=async(st,a,at,say)=>{const r=st.getReader();let t=0;for(;;){const{done,value}=await r.read();if(done)break;let w=0;while(w<value.length){const n=await a.write(w?value.subarray(w):value,{at:at+w});if(!n)throw new DOMException('No space','QuotaExceededError');w+=n;}at+=value.length;const n=Date.now();if(say&&n-t>350){t=n;say({at});}}await a.flush();return at;};
 onmessage=async({data:m})=>{const say=o=>postMessage({id:m.id,...o});try{
   if(m.op==='stop'){run.get(m.k)?.abort();return;}
-  if(m.op==='rm'){await(await dir()).removeEntry(m.k).catch(()=>{});return say({ok:1});}
+  if(m.op==='add'){let a=parts.get(m.k);if(!a){a=await open(m.k);await a.truncate(0);parts.set(m.k,a);}try{const u=new Uint8Array(m.b);let w=0;while(w<u.length){const n=await a.write(w?u.subarray(w):u,{at:m.at+w});if(!n)throw new DOMException('No space','QuotaExceededError');w+=n;}if(!m.end)return say({ok:1});parts.delete(m.k);await a.flush();const size=await a.getSize();await a.close();return say({ok:1,size});}catch(e){parts.delete(m.k);await a.close();throw e;}}
+  if(m.op==='rm'){const a=parts.get(m.k);if(a){parts.delete(m.k);await a.close();}await(await dir()).removeEntry(m.k).catch(()=>{});return say({ok:1});}
   if(m.op==='list'){const o={};for await(const h of(await dir()).values())if(h.kind==='file'&&h.name!=='probe')o[h.name]=(await h.getFile()).size;return say({ok:1,list:o});}
   if(m.op==='put'){const a=await open(m.k);let n;try{await a.truncate(0);n=await pour(m.blob.stream(),a,0);}finally{await a.close();}return say({ok:1,size:n});}
   if(m.op==='get'){const c=new AbortController();run.set(m.k,c);const a=await open(m.k);let out;try{out=await(async()=>{let at=await a.getSize();if(at&&at===m.size)return{ok:1,size:at};if(at>m.size)at=0;if(!at)await a.truncate(0);
@@ -224,12 +254,12 @@ const Disk = {
       this.w = null;
     };
   },
-  ask(o, on) {
+  ask(o, on, move = []) {
     if (!this.w) this.boot();
     return new Promise((y, n) => {
       const id = ++this.n;
       this.j.set(id, { y, n, on });
-      this.w.postMessage({ id, ...o });
+      this.w.postMessage({ id, ...o }, move);
     });
   },
 };
@@ -717,6 +747,21 @@ const Dl = {
     });
     return j.pr;
   },
+  async first(p) {
+    // the song you want to hear now gets the whole line, the others go on after it
+    const r = LIB.files[p],
+      more = this.run;
+    if (more) {
+      this.run = false;
+      this.gen++;
+    }
+    for (const j of this.act.values()) if (j.r !== r) Disk.w?.postMessage({ op: 'stop', k: j.r.k });
+    try {
+      await this.one(p);
+    } finally {
+      if (more) setTimeout(() => this.fill(), 1500);
+    }
+  },
   async get(j) {
     const r = j.r;
     for (let i = 0; ; i++)
@@ -905,6 +950,130 @@ const keeper = $('a1');
 let keepT = 0,
   keepOk = 0;
 
+// When the equalizer changes, the song that plays gets a new file. This second player takes over while the first one loads it.
+const spare = PHONE ? new Audio() : null;
+const Swap = {
+  a: null, // the second player, while it is the one you hear
+  job: null, // the change that runs now
+  can: false,
+  lead: 0.12, // a player needs a moment to start. This is learned.
+  until(el, ev, ok) {
+    return new Promise((y, n) => {
+      const end = e => {
+          clearTimeout(t);
+          el.removeEventListener(ev, f);
+          e ? n(e) : y();
+        },
+        f = () => ok() && end(),
+        t = setTimeout(() => end(new Error(ev + ' came too late')), 3000);
+      el.addEventListener(ev, f);
+      f();
+    });
+  },
+  // "el" loads the file and runs, not to be heard, until it is at the same place in the song as "by"
+  async meet(el, by, j) {
+    const go = () => {
+      if (this.job !== j) throw new Error('stopped');
+    };
+    el.muted = true;
+    el.loop = true;
+    el.src = j.u;
+    el.defaultPlaybackRate = el.playbackRate = S.rate;
+    el.preservesPitch = true;
+    await this.until(el, 'loadedmetadata', () => el.readyState > 0);
+    for (let i = 0; i < 5; i++) {
+      go();
+      el.currentTime = by.currentTime + this.lead * S.rate;
+      if (el.paused) await el.play();
+      await this.until(el, 'seeked', () => !el.seeking);
+      await this.until(el, 'timeupdate', () => el.readyState > 2);
+      await sleepMs(i ? 180 : 260);
+      go();
+      const off = (el.currentTime - by.currentTime) / S.rate;
+      if (Math.abs(off) < 0.02) return;
+      this.lead = clamp(this.lead - off, -0.1, 0.9);
+    }
+  },
+  async to(u, id) {
+    const k = tok,
+      j = { u, id };
+    for (;;) {
+      if (S.cur !== id || tok !== k || urls.get(id) !== u) return;
+      if (au.paused || document.hidden || !this.can || a0Far()) return this.plain(u, au.currentTime, !au.paused);
+      const left = (au.duration - au.currentTime) / S.rate;
+      if (!this.job && au.readyState > 2 && !au.seeking && (left > 8 || S.repeat === 'one')) break;
+      await sleepMs(120); // in the last seconds of a song nothing changes any more, the next one has the new sound
+    }
+    this.job = j;
+    try {
+      await this.meet(spare, au, j);
+      spare.muted = false;
+      au.muted = true;
+      this.a = spare;
+      await this.meet(au, spare, j);
+      au.muted = false;
+      this.quiet();
+      mine();
+      placeNow();
+    } catch (e) {
+      if (this.job !== j) return; // something else came first and has already put things right
+      rep('new sound: ' + e.message);
+      this.end();
+    }
+  },
+  quiet() {
+    this.a = this.job = null;
+    spare.muted = true;
+    spare.pause();
+    spare.removeAttribute('src');
+    spare.load();
+    lastT = au.currentTime;
+  },
+  // pause, seek or the lock screen in the middle of a change: one player only, right now
+  end(p) {
+    const j = this.job;
+    if (!j) return;
+    const h = heard(),
+      at = h.currentTime,
+      run = !h.paused;
+    this.quiet();
+    au.muted = false;
+    this.plain(j.u, p ?? at, run, p !== undefined);
+  },
+  drop() {
+    if (!this.job) return;
+    this.quiet();
+    au.muted = false;
+  }, // another song starts
+  // The simple way: the same player goes on with the new file. The music counts on while it loads, so nothing is heard twice.
+  plain(u, p, run, exact) {
+    const k = tok,
+      t0 = performance.now(),
+      l = L && { s: L.s, x: L.x },
+      back = () => {
+        if (k !== tok || !L || !l) return;
+        L.s = l.s;
+        L.x = l.x;
+        L.last = null;
+      };
+    lastT = p;
+    mineT = Date.now();
+    au.addEventListener(
+      'loadedmetadata',
+      () => {
+        if (k !== tok) return;
+        seekTo(Math.min(p + (run && !exact && !au.paused ? ((performance.now() - t0) / 1000 + 0.1) * S.rate : 0), au.duration - 0.5));
+        back();
+        au.addEventListener('seeked', back, { once: true });
+      },
+      { once: true },
+    );
+    au.loop = true;
+    au.src = u;
+    au.defaultPlaybackRate = au.playbackRate = S.rate;
+    if (run) au.play().catch(e => rep('new sound, play: ' + e.name));
+  },
+};
 const mine = () => {
   if (au.paused) au.pause();
   else au.play().catch(() => {});
@@ -923,6 +1092,16 @@ function prime() {
   keepOk = 1;
   keeper.loop = true;
   keeper.src = quietUrl(300);
+  spare.src = quietUrl();
+  spare.play().then(
+    () => {
+      if (Swap.job) return;
+      spare.pause();
+      Swap.can = spare.muted = true;
+      mine();
+    },
+    () => {},
+  );
   keeper.play().then(
     () => {
       if (!keepT) holdOff();
@@ -966,7 +1145,7 @@ const Cook = {
     const j = (this.busy = this.q.shift());
     if (!j) return;
     try {
-      j.y(await this.make(j));
+      j.y(await Heavy.run('equalizer', () => this.make(j), true));
     } catch (e) {
       j.n(e);
     } finally {
@@ -994,6 +1173,7 @@ const Cook = {
       N = pcm.length,
       ch = Math.min(2, pcm.numberOfChannels),
       STEP = 30 * sr,
+      k = 'eq-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + '.wav',
       out = [],
       h = new DataView(new ArrayBuffer(44)),
       w = (o, s) => [...s].forEach((c, i) => h.setUint8(o + i, c.charCodeAt(0))),
@@ -1010,66 +1190,82 @@ const Cook = {
     h.setUint16(34, 16, true);
     w(36, 'data');
     h.setUint32(40, B, true);
-    for (let a = 0; a < N; a += STEP) {
-      const pre = Math.min(a, sr),
-        n = Math.min(STEP, N - a),
-        c = new OfflineAudioContext(ch, pre + n, sr),
-        b = c.createBufferSource();
-      b.buffer = pcm;
-      let p = c.createGain();
-      p.gain.value = 10 ** (e.preamp / 20);
-      b.connect(p); // one second more in front, so the filters are already swinging where the parts meet
-      const add = (t, f, q, v) => {
-        if (!v) return;
-        const x = c.createBiquadFilter();
-        x.type = t;
-        x.frequency.value = f;
-        if (q) x.Q.value = q;
-        x.gain.value = v;
-        p.connect(x);
-        p = x;
-      };
-      FQ.forEach((f, i) => add('peaking', f, f < 100 ? 1 : 1.4, e.bands[i]));
-      add('lowshelf', 200, 0, e.bass);
-      add('highshelf', 4500, 0, e.treble);
-      const l = c.createDynamicsCompressor();
-      l.threshold.value = -1.5;
-      l.knee.value = 0;
-      l.ratio.value = 20;
-      l.attack.value = 0.002;
-      l.release.value = 0.12;
-      p.connect(l);
-      l.connect(c.destination);
-      b.start(0, (a - pre) / sr);
-      const r = await c.startRendering();
-      const o = new Int16Array(n * ch);
-      for (let k = 0; k < ch; k++) {
-        const x = r.getChannelData(k);
-        for (let i = 0, j = k, q = pre; i < n; i++, j += ch, q++) {
-          const v = x[q];
-          o[j] = v >= 1 ? 32767 : v <= -1 ? -32768 : v * 32767;
+    // every part goes into the file right away, so a song is never twice in the memory
+    let file = true;
+    const add = async (b, at, end) => {
+      if (file)
+        try {
+          const c = at > 44 ? b : b.slice(0);
+          return await Disk.ask({ op: 'add', k, b: c, at, end }, null, [c]);
+        } catch (x) {
+          rep('equalizer file: ' + x.message);
+          if (at > 44) throw x;
+          file = false;
+          if (at) out.push(h.buffer);
         }
-      }
-      out.push(o);
-      if (sig !== eqSig()) throw new Error('old setting');
-    }
-    const blob = new Blob([h, ...out], { type: 'audio/wav' }),
-      k = 'eq-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + '.wav';
-    rep(`equalizer: ${Math.round(N / sr)} s in ${Math.round(performance.now() - t0)} ms`);
+      out.push(b);
+    };
+    this.mine.add(k);
     try {
-      this.mine.add(k);
-      const m = await Disk.ask({ op: 'put', k, blob });
-      if (m.size !== blob.size) throw new Error('not complete');
-      const g = await (await songDir()).getFileHandle(k).then(x => x.getFile()),
-        z = g.slice(0, g.size, 'audio/wav');
-      z.k = k;
-      return z;
+      await add(h.buffer, 0);
+      for (let a = 0; a < N; a += STEP) {
+        const pre = Math.min(a, sr),
+          n = Math.min(STEP, N - a),
+          c = new OfflineAudioContext(ch, pre + n, sr),
+          b = c.createBufferSource();
+        b.buffer = pcm;
+        let p = c.createGain();
+        p.gain.value = 10 ** (e.preamp / 20);
+        b.connect(p); // one second more in front, so the filters are already swinging where the parts meet
+        const band = (t, f, q, v) => {
+          if (!v) return;
+          const x = c.createBiquadFilter();
+          x.type = t;
+          x.frequency.value = f;
+          if (q) x.Q.value = q;
+          x.gain.value = v;
+          p.connect(x);
+          p = x;
+        };
+        FQ.forEach((f, i) => band('peaking', f, f < 100 ? 1 : 1.4, e.bands[i]));
+        band('lowshelf', 200, 0, e.bass);
+        band('highshelf', 4500, 0, e.treble);
+        const l = c.createDynamicsCompressor();
+        l.threshold.value = -1.5;
+        l.knee.value = 0;
+        l.ratio.value = 20;
+        l.attack.value = 0.002;
+        l.release.value = 0.12;
+        p.connect(l);
+        l.connect(c.destination);
+        b.start(0, (a - pre) / sr);
+        const r = await c.startRendering();
+        const o = new Int16Array(n * ch);
+        for (let k = 0; k < ch; k++) {
+          const x = r.getChannelData(k);
+          for (let i = 0, j = k, q = pre; i < n; i++, j += ch, q++) {
+            const v = x[q];
+            o[j] = v >= 1 ? 32767 : v <= -1 ? -32768 : v * 32767;
+          }
+        }
+        await add(o.buffer, 44 + a * ch * 2, a + STEP >= N);
+        if (sig !== eqSig()) throw new Error('old setting');
+      }
     } catch (x) {
-      rep('equalizer file: ' + x.message);
       Disk.ask({ op: 'rm', k }).catch(() => {});
       this.mine.delete(k);
-      return blob;
+      throw x;
     }
+    rep(`equalizer: ${Math.round(N / sr)} s in ${Math.round(performance.now() - t0)} ms`);
+    if (!file) {
+      this.mine.delete(k);
+      return new Blob(out, { type: 'audio/wav' });
+    }
+    const g = await (await songDir()).getFileHandle(k).then(x => x.getFile());
+    if (g.size !== B + 44) throw new Error('not complete');
+    const z = g.slice(0, g.size, 'audio/wav');
+    z.k = k;
+    return z;
   },
 };
 const files = new Map();
@@ -1109,6 +1305,7 @@ function urlFor(id, now) {
   const p = (async () => {
     const t = S.map.get(id);
     if (!t) throw none();
+    if (now && !t.h.here) await Dl.first(id);
     const f = await t.h.getFile();
     let o = f;
     if (sig && !longS.has(id))
@@ -1168,6 +1365,7 @@ async function eqNow() {
   const gone = () => {
     const v = old[0][1],
       k = old[2][1];
+    if (v && (au.src === v || spare.src === v)) return setTimeout(gone, 1500); // still in use
     if (v) URL.revokeObjectURL(v);
     if (k) {
       Cook.mine.delete(k);
@@ -1175,29 +1373,9 @@ async function eqNow() {
     }
   };
   if (S.cur !== id || (n !== eqN && u !== urls.get(id))) return gone();
-  const at = au.currentTime,
-    run = !au.paused;
-  lastT = at;
-  mineT = Date.now();
-  const l = L ? { s: L.s, x: L.x } : null;
-  au.addEventListener(
-    'loadedmetadata',
-    () => {
-      if (S.cur !== id) return;
-      seekTo(Math.min(at, au.duration - 0.5));
-      if (L && l) {
-        L.s = l.s;
-        L.x = l.x;
-        L.last = null;
-      }
-    },
-    { once: true },
-  );
-  au.loop = true;
-  au.src = u;
-  au.playbackRate = S.rate;
-  if (run) au.play().catch(e => rep('equalizer play: ' + e.name));
+  await Swap.to(u, id);
   setTimeout(gone, 1500);
+  if (S.cur !== id) return;
   if (longS.has(id) && sig) {
     toast('This song is too long for the equalizer. It plays without it.');
     const e = $('eqS');
@@ -1224,6 +1402,7 @@ function nextP(i) {
   return -1;
 }
 function loadP(id, why, at = 0) {
+  Swap.drop();
   if (why === 'user') prime();
   S.cue = null;
   endListen(why);
@@ -1240,7 +1419,10 @@ function loadP(id, why, at = 0) {
   if (u) return beginP(t, u, k, at);
   // The song still has to come from Drive. Silence keeps the sound line open, also on the lock screen.
   waitK = k;
+  bookmark(true);
+  save(); // should iOS close the app now, this song is the one that is ready to play afterwards
   document.body.classList.add('busy');
+  waitSay();
   au.loop = true;
   au.src = quietUrl();
   au.play().catch(() => {});
@@ -1248,11 +1430,14 @@ function loadP(id, why, at = 0) {
   session(t);
   urlFor(id, true).then(
     u => {
-      if (k === tok) beginP(t, u, k, at);
+      if (k !== tok) return;
+      beginP(t, u, k, at);
+      renderNow();
     },
     e => {
       if (k !== tok) return;
       waitK = 0;
+      renderNow();
       document.body.classList.remove('busy');
       rep(`cannot play ${t.name}: ${e.message}`);
       if (!navigator.onLine || e.off) {
@@ -1274,6 +1459,17 @@ function loadP(id, why, at = 0) {
     },
   );
 }
+// While a song is still on its way from Drive, the player says so
+function waitSay() {
+  if (!waitK) return;
+  const r = LIB.files[S.cur],
+    j = r && Dl.act.get(r.k),
+    s = r?.s ? 'Getting it ready' : `Getting it from Drive${j?.at && r.n ? `, ${Math.min(99, Math.round((100 * j.at) / r.n))}%` : ''}`;
+  for (const e of [$('npA'), document.querySelector('#full .who span')]) if (e && e.textContent !== s) e.textContent = s;
+  clearTimeout(waitT);
+  waitT = setTimeout(waitSay, 250);
+}
+let waitT = 0;
 function beginP(t, u, k, at) {
   const id = t.id;
   waitK = 0;
@@ -1344,8 +1540,12 @@ function beginP(t, u, k, at) {
     if (S.ear[id]?.v) Map2.move(id);
   }, 1200);
 }
+let overT = 0;
 function onTimeP() {
-  if (waitK) return;
+  if (waitK || Swap.job) {
+    if (!waitK && !document.hidden) paintSeek();
+    return;
+  }
   tickListen();
   if (!document.hidden) paintSeek();
   const d = au.duration,
@@ -1354,7 +1554,21 @@ function onTimeP() {
   if (mineT && Date.now() - mineT > 1500) mineT = 0;
   if (!mineT && lastT > c + 1 && lastT > d - 4) return songOver();
   lastT = c;
-  if (S.repeat !== 'one' && !mineT && (d - c) / au.playbackRate < 0.33 && c > 1) songOver();
+  // The song runs in a loop, so that iOS never sees silence. The next one must start before the loop does, otherwise you hear the beginning again.
+  // The clock comes only two to four times a second, so a timer catches the end in between.
+  clearTimeout(overT);
+  if (S.repeat === 'one' || mineT || c <= 1) return;
+  const left = (d - c) / au.playbackRate,
+    k = tok;
+  if (left < (document.hidden ? 0.6 : 0.3)) return songOver();
+  if (left < 1.4)
+    overT = setTimeout(
+      () => {
+        if (k === tok && S.repeat !== 'one' && !au.paused && !mineT && !Swap.job && (au.duration - au.currentTime) / au.playbackRate < 0.7)
+          songOver();
+      },
+      (left - 0.22) * 1000,
+    );
 }
 function songOver() {
   // the end of a song
@@ -1380,7 +1594,7 @@ function songOver() {
 }
 function placeNow() {
   try {
-    if (au.duration && isFinite(au.duration) && !waitK)
+    if (au.duration && isFinite(au.duration) && !waitK && !Swap.job)
       navigator.mediaSession.setPositionState({
         duration: au.duration,
         playbackRate: au.playbackRate || 1,
@@ -1394,6 +1608,7 @@ const KEYP = {
     if (au.paused) toggle();
   },
   pause: () => {
+    Swap.end();
     if (document.hidden) holdOn();
     au.pause();
   },
@@ -1414,11 +1629,12 @@ function arm() {
 let lvP = 0;
 function levelP() {
   const w = S.wave,
-    on = !au.paused && !waitK && au.duration;
+    p = heard(),
+    on = !p.paused && !waitK && p.duration;
   let b = 0;
   if (on) {
-    const c = au.currentTime,
-      x = w ? w[Math.min(w.length - 1, Math.floor((c / au.duration) * w.length))] / 255 : 0.5;
+    const c = p.currentTime,
+      x = w ? w[Math.min(w.length - 1, Math.floor((c / p.duration) * w.length))] / 255 : 0.5;
     b = x * (0.28 + 0.24 * Math.abs(Math.sin(c * 6.1)) + 0.14 * Math.abs(Math.sin(c * 2.7)));
   }
   lvP += (b - lvP) * (b > lvP ? 0.3 : 0.09);
@@ -2001,6 +2217,7 @@ async function openP(first) {
   );
 }
 async function bootP() {
+  aliveOn();
   listenP();
   keepOffline();
   Object.assign(ACT, ACTP);
@@ -2218,6 +2435,7 @@ function listenP() {
   document.documentElement.classList.toggle('offline', !navigator.onLine);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
+      Swap.end();
       if (au.paused) holdOn();
       if (libT) libNow();
       if (S.root && Dr.ready && navigator.onLine) shareDrive();

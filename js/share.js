@@ -49,7 +49,14 @@ async function shareBody() {
     await shareKeep(m);
   }
   return pack(
-    JSON.stringify({ v: 1, n, seen: m.seen, data: S.data, hist: { ...S.hist, events: S.hist.events.filter(e => !has.has(evKey(e))) } }),
+    JSON.stringify({
+      v: 1,
+      n,
+      seen: m.seen,
+      ...(PHONE ? { log: REP.slice(-60) } : {}),
+      data: S.data,
+      hist: { ...S.hist, events: S.hist.events.filter(e => !has.has(evKey(e))) },
+    }),
   );
 } // the phone sends only the listens the Mac does not have yet
 async function shareDone() {

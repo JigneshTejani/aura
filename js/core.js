@@ -429,6 +429,7 @@ async function loadData() {
     }
   if (!Array.isArray(b.eq.bands) || b.eq.bands.length !== 10) b.eq.bands = Array(10).fill(0);
   if (!Array.isArray(b.eq.customPresets)) b.eq.customPresets = [];
+  if (b.eq.preset === 'Bass + Treble') b.eq.preset = 'Bass & Treble'; // its old name
   S.data = b;
   mergeHist(await readJson(S.dir, HIST));
   mergeHist(await dbGet('history').catch(() => null));
@@ -925,6 +926,35 @@ async function readTags0(t) {
   return t.art;
 }
 
+// Opening a whole song takes much memory, and iOS closes an app that takes too much. So on the iPhone these jobs run one after another.
+const Heavy = {
+  q: [],
+  now: '',
+  run(what, fn, first) {
+    if (!PHONE) return fn();
+    return new Promise((y, n) => {
+      this.q[first ? 'unshift' : 'push']({ what, fn, y, n });
+      this.go();
+    });
+  },
+  async go() {
+    if (this.now) return;
+    const j = this.q.shift();
+    if (!j) return;
+    this.now = j.what;
+    alive();
+    try {
+      j.y(await j.fn());
+    } catch (e) {
+      j.n(e);
+    }
+    await new Promise(r => setTimeout(r, 120)); // the browser gets a moment to free the memory
+    this.now = '';
+    alive();
+    this.go();
+  },
+};
+
 // ============================================================ THE EAR: decode a song, let the networks listen in the background
 const Ear = {
   w: [],
@@ -1028,7 +1058,7 @@ const Ear = {
     if ((have && (w || have.x)) || (PHONE && !t.h.here)) return w;
     let d;
     try {
-      d = await this.decode(t);
+      d = await Heavy.run('hearing', () => this.decode(t));
     } catch (e) {
       if (!have && (e.name === 'EncodingError' || /too long/.test(e.message))) {
         S.ear[t.id] = { x: 1 };
@@ -1167,6 +1197,7 @@ function checkpoint() {
     if (L) {
       L.ck = Date.now();
       localStorage.setItem('aura-listen', JSON.stringify(L));
+      alive();
     } else localStorage.removeItem('aura-listen');
   } catch {}
 }
@@ -1573,17 +1604,26 @@ const FQ = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000],
   FL = ['31', '62', '125', '250', '500', '1K', '2K', '4K', '8K', '16K'];
 const PRE = [
   ['Flat', 0, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]],
+  ['Bass', -3, [3, 6, 6, 3, 0, 0, 0, 0, 0, 0]],
   ['Bass Boost', -3, [7, 6, 5, 3, 1, 0, 0, 0, 0, 0]],
   ['Super Bass', -5, [10, 9, 7, 4, 1, 0, 0, 0, 0, 0]],
+  ['Bass Extreme', -7, [12, 12, 10, 6, 2, 0, 0, 0, 0, 0]],
   ['Deep Bass', -4, [9, 7, 5, 2, 0, 0, 0, 0, 1, 2]],
-  ['Hip-Hop', -3, [7, 6, 3, 2, -1, -1, 1, 2, 4, 4]],
-  ['Bass + Treble', -2, [6, 4, 2, 0, -2, -1, 1, 3, 5, 6]],
+  ['Soft Bass', -2, [3, 4, 3, 1, 0, 0, -1, -2, -2, -3]],
+  ['Bass & Treble', -2, [6, 4, 2, 0, -2, -1, 1, 3, 5, 6]],
+  ['Treble', -3, [0, 0, 0, 0, 0, 1, 2, 4, 6, 7]],
+  ['Soft Treble', -1, [0, 0, 0, 0, 0, 0, 1, 2, 3, 3]],
+  ['Soft', 0, [0, 0, 0, 0, 0, 0, -1, -3, -5, -6]],
   ['Vocal Boost', -1, [-2, -1, 0, 2, 4, 4, 3, 1, 0, 0]],
-  ['Rock', -2, [5, 4, 2, -1, -2, 0, 3, 4, 5, 5]],
-  ['Pop', -1, [-1, -1, 0, 2, 3, 3, 2, 0, -1, -1]],
-  ['Jazz', -1, [3, 2, 1, 2, -1, -1, 0, 1, 2, 3]],
+  ['Speaker (Loud)', 0, [-8, -4, 2, 4, 2, 1, 3, 4, 3, 1]],
   ['Classical', -1, [4, 3, 2, 0, 0, 0, 0, 0, 3, 4]],
+  ['Dance', -4, [4, 8, 6, 1, 0, 0, 1, 3, 5, 3]],
   ['Electronic', -3, [6, 5, 1, 0, -2, 2, 1, 2, 5, 6]],
+  ['Hip-Hop', -3, [7, 6, 3, 2, -1, -1, 1, 2, 4, 4]],
+  ['Jazz', -1, [3, 2, 1, 2, -1, -1, 0, 1, 2, 3]],
+  ['Pop', -1, [-1, -1, 0, 2, 3, 3, 2, 0, -1, -1]],
+  ['Rock', -2, [5, 4, 2, -1, -2, 0, 3, 4, 5, 5]],
+  ['Techno', -4, [9, 5, 0, -3, -4, -3, 0, 4, 7, 5]],
 ].map(([name, preamp, bands]) => ({ name, preamp, bands }));
 async function wire() {
   if (PHONE) return;
@@ -1837,12 +1877,13 @@ const had0 = id => !!S.ear[id];
 function bookmark(on = !au.paused) {
   if (!S.map.has(S.cur) || S.cue) return;
   const a = Math.max(0, S.qi - 3),
-    d = au.duration;
+    wait = PHONE && waitK, // the song is still on its way from Drive
+    d = wait ? 0 : heard().duration;
   S.data.last = {
     on,
     w: WIN.trim(),
     id: S.cur,
-    p: Math.round(au.currentTime || 0),
+    p: wait ? 0 : Math.round(heard().currentTime || 0),
     d: Math.round(d && isFinite(d) ? d : S.map.get(S.cur).dur || 0),
     src: S.src,
     q: S.queue.slice(a, a + 100),
@@ -1892,6 +1933,7 @@ function stop() {
   renderNow();
 }
 function toggle() {
+  if (PHONE) Swap.end();
   if (S.cue) return load(S.cur, 'user', 0, S.cue.p);
   if (!S.cur) {
     if (S.view.t === 'home') return playMix('now');
@@ -2020,6 +2062,7 @@ function session(t) {
 }
 const seekTo = v => {
   if (PHONE) {
+    if (Swap.job) return Swap.end(v);
     mineT = Date.now();
     lastT = v;
   }
@@ -2079,6 +2122,7 @@ decks.forEach((d, i) => {
   d.addEventListener(
     'seeking',
     me(() => {
+      if (PHONE && Swap.job) return;
       if (PHONE && !mineT) {
         if (!waitK && lastT > 1 && lastT > d.duration - 4) songOver();
         return;
@@ -2093,6 +2137,7 @@ decks.forEach((d, i) => {
     'seeked',
     me(() => {
       if (PHONE) {
+        if (Swap.job) return;
         mineT = 0;
         lastT = au.currentTime;
         placeNow();
@@ -2105,7 +2150,7 @@ decks.forEach((d, i) => {
     'playing',
     me(() => {
       if (PHONE) {
-        if (waitK) return;
+        if (waitK || Swap.job) return;
         holdOff();
         arm();
         placeNow();
@@ -2115,12 +2160,12 @@ decks.forEach((d, i) => {
   );
   d.addEventListener(
     'waiting',
-    me(() => document.body.classList.add('busy')),
+    me(() => (PHONE && Swap.job) || document.body.classList.add('busy')),
   );
   d.addEventListener(
     'loadedmetadata',
     me(() => {
-      if (PHONE && waitK) return;
+      if (PHONE && (waitK || Swap.job)) return;
       if (L) {
         L.x = 0;
         L.last = 0;
@@ -2161,6 +2206,7 @@ decks.forEach((d, i) => {
   d.addEventListener(
     'play',
     me(() => {
+      if (PHONE && Swap.job) return;
       if (!pv.paused) pv.pause();
       S.since = Date.now();
       bookmark(true);
@@ -2177,7 +2223,7 @@ decks.forEach((d, i) => {
   d.addEventListener(
     'pause',
     me(() => {
-      if (d.ended && d.duration) return;
+      if ((d.ended && d.duration) || (PHONE && Swap.job)) return;
       showPaused();
     }),
   );
@@ -2201,7 +2247,10 @@ setInterval(() => {
     S.sleep = null;
     renderBtns();
     if (!au.paused) {
-      if (PHONE) return au.pause();
+      if (PHONE) {
+        Swap.end();
+        return au.pause();
+      }
       const v = S.vol,
         m = S.muted;
       if (ac) {
