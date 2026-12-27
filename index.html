@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Aura"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#000000"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
 <title>Aura</title>
+<script>if("showDirectoryPicker"in window&&matchMedia("(hover:hover) and (pointer:fine)").matches&&!/[?&](code|error|phone)/.test(location.search))location.replace("mac.html")</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.35' cy='.3'%3E%3Cstop stop-color='%23ffe3b0'/%3E%3Cstop offset='.5' stop-color='%23ff6f91'/%3E%3Cstop offset='1' stop-color='%234b3fc0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
 <style>
 /* Anek by Ek Type: one family drawn for English, Hindi and Gujarati together (SIL Open Font License) */
@@ -288,7 +289,7 @@ body.cook .crv canvas,body.cook #eqOn{animation:wait1 .7s ease-in-out infinite a
 @media(max-width:1000px){.eqp{grid-template-columns:minmax(0,1fr)}.kns{grid-area:auto;grid-template-columns:1fr 1fr}.eqb1{grid-area:auto;justify-self:start}}
 
 /* ============ iPhone ============ */
-:root{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--map:min(45dvh,410px);--db:max(calc(var(--sb) - 12px),10px);--dh:62px}
+:root{--vw:1vw;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--map:min(45dvh,410px);--db:max(calc(var(--sb) - 12px),10px);--dh:62px}
 html{-webkit-text-size-adjust:100%;overscroll-behavior:none}
 body{position:fixed;inset:0;font-size:16px;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 input,textarea,select{-webkit-user-select:text;user-select:text;font-size:17px;border-radius:0}
@@ -323,7 +324,7 @@ body:not(.has) .pb,.has.big .pb{display:none}.pb::after{content:"";position:abso
 
 /* lists */
 .lib{display:flex;gap:6px;overflow-x:auto;margin:0 -12px 10px;padding:2px 12px;scrollbar-width:none}.lib .chip{flex:none;height:40px;padding:1px 16px 0}.lib b{font-weight:600;opacity:.7}
-.lh{min-height:236px;padding:14px;gap:9px;margin:0 0 14px}.lh .mos{grid-template-columns:repeat(4,1fr);grid-auto-rows:calc((100vw - 24px)/4)}.lh h1{font-size:27px}.lh .sub{font-size:15px;margin-top:6px!important}.lh .acts{flex-wrap:nowrap}.lh .acts .btn:not(.sq){flex:0 1 auto}.lh:has(.cov){min-height:320px}.lh.low{min-height:0;padding:0 8px;margin-top:6px}
+.lh{min-height:236px;padding:14px;gap:9px;margin:0 0 14px}.lh .mos{grid-template-columns:repeat(4,1fr);grid-auto-rows:calc((100*var(--vw) - 24px)/4)}.lh h1{font-size:27px}.lh .sub{font-size:15px;margin-top:6px!important}.lh .acts{flex-wrap:nowrap}.lh .acts .btn:not(.sq){flex:0 1 auto}.lh:has(.cov){min-height:320px}.lh.low{min-height:0;padding:0 8px;margin-top:6px}
 .acts{gap:7px}.acts .btn{height:46px}.lh .btn.sq{width:50px;height:46px}.acts .sp{display:none}.lh .acts .sp{display:block;flex:1}.lh select.btn{height:46px;font-size:14.5px;min-width:0;max-width:150px;padding:0 29px 0 14px;background-position:right 11px center;text-overflow:ellipsis}
 .row,.now .row,.row:has(.n input){grid-template-columns:52px minmax(0,1fr);grid-auto-flow:column;grid-auto-columns:auto;gap:13px;height:68px;padding:0 0 0 6px;border-radius:22px;contain-intrinsic-size:0 68px}.row:has(.n input){grid-template-columns:32px 52px minmax(0,1fr)}.row .art{width:52px;height:52px;border-radius:16px}ul:not(.grid)>.row .n:not(:has(input)),.row .why,.row .d,.row .fav{display:none}ul:not(.grid)>.row .fav.on{display:grid;width:22px;pointer-events:none}.row .fav.on svg{width:16px;height:16px}.row .ib{width:44px;height:50px;opacity:1}
 .row:hover{background:none}.row:active{background:var(--hover)}.row.play{background:var(--panel)}.row .ts{font-size:14.5px;margin-top:1px}.ck{width:25px;height:25px}.ck:checked::after{transform:translate(7px,3px) rotate(42deg)}
@@ -362,6 +363,9 @@ ul.grid,.folders.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10p
 @media(max-height:760px){.wel h1{font-size:88px}.full .pp{width:84px;height:84px}.full .tr .ib{width:58px;height:58px}.md2 .ib{height:38px}}
 
 #a0{position:fixed;left:0;top:0;width:400px;height:330px;max-width:none;opacity:0;pointer-events:none;z-index:-1}
+
+/* a wide screen (iPad, or Safari on a computer): the same player in the middle */
+@media(min-width:700px){:root{--vw:4.6px}html{background:#0b0b0b}body{left:50%;right:auto;width:460px;transform:translateX(-50%);overflow:hidden}}
 </style>
 </head>
 <body class="paused">
@@ -443,7 +447,7 @@ ul.grid,.folders.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10p
 <div id="load" class="load hidden"><div><i></i><h2 id="loadT"></h2><div class="ts" id="loadS"></div></div></div>
 <div class="toasts" id="toasts" role="status"></div><div id="tip" class="hidden"></div><div id="drop" class="drop hidden">Drop songs to add them</div>
 <audio id="a0"></audio><audio id="a1"></audio>
-<script>window.AURA_PHONE="87e43624"</script>
+<script>window.AURA_PHONE="3df4e000"</script>
 <script>
 (() => {
 'use strict';
@@ -837,7 +841,8 @@ const dbGet=async k=>{const d=await idb();return new Promise((y,n)=>{const r=d.t
 const dbSet=async(k,v)=>{const d=await idb();return new Promise((y,n)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>y();t.onerror=()=>n(t.error);});};
 async function writeFile(dir,name,body){const f=await dir.getFileHandle(name,{create:true}),w=await f.createWritable();try{await w.write(body);await w.close();}catch(e){await w.abort?.().catch(()=>{});throw e;}return f;}
 // Opened from the Aura server, the data files are read and saved through it. They are the very files the local page uses.
-const WEB=location.protocol==='http:'&&['localhost','127.0.0.1'].includes(location.hostname)&&location.port==='8787';
+const SITE=!PHONE&&(location.protocol==='https:'||!!window.AURA_SITE); // the same player, opened from the internet address. Songs and data are still the folders on this computer.
+const WEB=!SITE&&location.protocol==='http:'&&['localhost','127.0.0.1'].includes(location.hostname)&&location.port==='8787';
 async function srv(p,o){let r;try{r=await fetch(p,{cache:'no-store',...o});}catch{throw Object.assign(new Error('The Aura server has stopped. Start it again.'),{off:true});}
   if(r.status===404)throw new DOMException(p,'NotFoundError');if(r.status===409)throw Object.assign(new Error('Saved by another window'),{changed:true});if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||'The Aura server had a problem.');return r;}
 const srvDir={name:'',web:true,async times(){const s=await(await srv('/api/data')).json();this.name=s.dir;if(!this.page)this.page=s.page;else if(s.page&&s.page!==this.page){this.page=s.page;toast('A new version of Aura is ready','',['Reload',()=>location.reload()]);}return s.files;},
@@ -1168,7 +1173,7 @@ decks.forEach((d,i)=>{const me=f=>e=>{if(d===au)f(e);};
   d.addEventListener('play',me(()=>{if(!pv.paused)pv.pause();S.since=Date.now();bookmark(true);save();try{localStorage.setItem('aura-now',WIN+Date.now());}catch{}document.body.classList.remove('paused');qa('.ppi').forEach(u=>u.setAttribute('href','#i-pause'));Map2.wake();Full.wake();}));
   d.addEventListener('pause',me(()=>{if(d.ended&&d.duration)return;showPaused();}));
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden){checkpoint();if(!au.paused&&!S.cue){bookmark();save();}}else{Map2.wake();Full.wake();watch();if(!S.srv&&!PHONE)ping();}});addEventListener('focus',()=>watch());
+document.addEventListener('visibilitychange',()=>{if(document.hidden){checkpoint();if(!au.paused&&!S.cue){bookmark();save();}}else{Map2.wake();Full.wake();watch();if(!S.srv&&!PHONE&&!SITE)ping();}});addEventListener('focus',()=>watch());
 setInterval(()=>{if(typeof S.sleep==='number'&&Date.now()>=S.sleep){S.sleep=null;renderBtns();if(!au.paused){if(PHONE)return au.pause();const v=S.vol,m=S.muted;if(ac){vol.gain.cancelScheduledValues(ac.currentTime);vol.gain.setTargetAtTime(0,ac.currentTime,5);}setTimeout(()=>{au.pause();S.muted=m;setVol(v,true);},16000);}}},1000);
 // ============================================================ MAC AND IPHONE
 // Each device writes only its own files in one small folder inside the music folder, and takes in the other's. Google Drive carries them.
@@ -2175,6 +2180,7 @@ const PAGE=location.protocol==='file:'?decodeURIComponent(location.pathname).spl
 async function choose(w){
   const h=await pickDir(w==='data'?{id:'aura-data-2',startIn:{Desktop:'desktop',Documents:'documents',Downloads:'downloads'}[HOME[0]]||'documents'}:{id:'aura-music',startIn:'music'});if(!h)return;
   if(w==='data'&&PAGE.length&&!await exists(h,PAGE.at(-1)).catch(()=>true)){modal(`<h2>The player is not in “${esc(h.name)}”</h2><p>Choose the folder that holds ${esc(PAGE.at(-1))}. It is <b>${esc(homeName)}</b>.</p><div class="acts"><button class="btn" id="anyF">Use “${esc(h.name)}” anyway</button><button class="btn go" id="againF">Choose again</button></div>`);$('againF').onclick=()=>{shut();choose('data');};$('anyF').onclick=()=>{shut();useDir(w,h);};return;}
+  if(w==='data'&&SITE&&!await exists(h,DATA).catch(()=>true)){modal(`<h2>No Aura data in “${esc(h.name)}”</h2><p>Choose the folder “Player” that you used until now. It holds ${DATA}. Then your history, statistics and playlists are all there.</p><div class="acts"><button class="btn" id="anyF">Start new in “${esc(h.name)}”</button><button class="btn go" id="againF">Choose again</button></div>`);$('againF').onclick=()=>{shut();choose('data');};$('anyF').onclick=()=>{shut();useDir(w,h);};return;}
   return useDir(w,h);
 }
 async function useDir(w,h){
@@ -2188,7 +2194,7 @@ async function useDir(w,h){
 async function ready(w,h){if($(CARD[w]).classList.contains('done')&&(w==='music'?S.root:S.dir)===h)return;w==='music'?(S.root=h,S.rootName=h.name):S.dir=h;const c=$(CARD[w]);c.classList.add('done');c.disabled=true;c.querySelector('span').textContent=h.name;c.querySelector('em').textContent='Ready';if(w==='music'&&!S.dir&&!WEB)$('setData').disabled=false;if(S.root&&S.dir)await start();}
 function settings(){const s=S.data.settings;document.documentElement.dataset.theme=s.theme==='light'?'light':'dark';S.vol=typeof s.volume==='number'?clamp(s.volume):.8;S.shuffle=!!s.shuffle;S.repeat=['all','one'].includes(s.repeat)?s.repeat:'none';S.rate=RATES.includes(s.playbackRate)?s.playbackRate:1;setVol(S.vol,true);renderBtns();}
 let welF=null;
-async function start(){loading('Opening your library',S.rootName);try{await loadData();settings();await rescan(true);cue();vt(()=>{$('wel').classList.add('hidden');welF?.g?.getExtension('WEBGL_lose_context')?.loseContext();welF=null;$('app').classList.remove('hidden');render();renderNow();});navigator.storage?.persist?.();if(!PHONE){Ear.start().then(()=>{paintJob();Ear.fresh();});ping().then(()=>{});}setTimeout(()=>Tags.run(),PHONE?9000:5000);}catch(e){console.error(e);toast('Could not open your library: '+e.message,'err');}finally{loaded();}}
+async function start(){loading('Opening your library',S.rootName);try{await loadData();settings();await rescan(true);cue();vt(()=>{$('wel').classList.add('hidden');welF?.g?.getExtension('WEBGL_lose_context')?.loseContext();welF=null;$('app').classList.remove('hidden');render();renderNow();});navigator.storage?.persist?.();if(!PHONE){Ear.start().then(()=>{paintJob();Ear.fresh();});if(!SITE)ping().then(()=>{});}setTimeout(()=>Tags.run(),PHONE?9000:5000);}catch(e){console.error(e);toast('Could not open your library: '+e.message,'err');}finally{loaded();}}
 setInterval(()=>{if(S.data.ai.mood&&!moodOn()){clearMood();if(S.view.t==='home')render();}else paintMood();},60000);
 (async()=>{
   setHue(hourHue(new Date().getHours()),true);requestAnimationFrame(()=>document.documentElement.classList.remove('drag'));
@@ -2196,7 +2202,9 @@ setInterval(()=>{if(S.data.ai.mood&&!moodOn()){clearMood();if(S.view.t==='home')
   if(PHONE)return bootP();
   if(!window.showDirectoryPicker){$('welHint').textContent='This browser cannot open folders. Open this file in Chrome, Edge or Brave.';$('setMusic').disabled=true;return;}
   const H={};for(const w of['music','data'])H[w]=await dbGet(KEYS[w]).catch(()=>null);const can=async(h,ask)=>{if(!h?.queryPermission)return false;try{if(await h.queryPermission({mode:'readwrite'})==='granted')return true;return!!ask&&await h.requestPermission({mode:'readwrite'})==='granted';}catch{return false;}};
-  $('setOther').onclick=()=>choose('music');if(homeName)$('setData').querySelector('span').textContent=`Choose ${homeName}. Your data is kept there.`;
+  $('setOther').onclick=()=>choose('music');if(SITE){$('setMusic').querySelector('span').textContent='The Music folder of your Google Drive on this computer. Nothing is downloaded again.';$('setData').querySelector('span').textContent='The folder “Player” that you used until now. Your history and playlists are there.';$('welHint').textContent='When Chrome asks, choose “Allow on every visit”. Then Aura opens by itself next time. Works in Chrome, Edge and Brave.';
+    if('serviceWorker'in navigator&&!window.AURA_NOSW){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>setInterval(()=>r.update().catch(()=>{}),36e5)).catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='new'&&S.dir)toast('A new version of Aura is ready','',['Open it',()=>location.reload()]);});}}
+  if(homeName)$('setData').querySelector('span').textContent=`Choose ${homeName}. Your data is kept there.`;
   if(WEB){H.data=null;const c=$('setData'),sp=c.querySelector('span'),em=c.querySelector('em');c.querySelector('strong').textContent='Your data';sp.textContent='Looking for your data';em.textContent='';$('welHint').textContent='Playlists, history and moods are the same as in the local page. Works in Chrome, Edge and Brave.';
     const look=async()=>{try{await srvDir.times();await ready('data',srvDir);}catch(e){sp.textContent=e.name==='NotFoundError'?'An older Aura server is running. Double-click start-aura.command again. It replaces the old one by itself.':e.off?'The Aura server is not running. Double-click start-aura.command to start it.':e.message;em.textContent='Waiting';c.classList.add('tell');setTimeout(look,2500);}};look();}
   for(const w of WEB?['music']:['music','data']){const h=H[w],c=$(CARD[w]);c.onclick=async()=>{if(h&&!c.dataset.tried){c.dataset.tried=1;if(await can(h,true)){const o=w==='music'?'data':'music',oh=H[o],od=$(CARD[o]).classList.contains('done');await ready(w,h);if(!od&&oh&&await can(oh,true))await ready(o,oh);return;}c.querySelector('em').textContent='Choose';return;}choose(w);};
