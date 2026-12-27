@@ -334,7 +334,7 @@ body:not(.has) .pb{display:none}.pb::after{content:"";position:absolute;left:0;b
 <div id="load" class="load hidden"><div><i></i><h2 id="loadT"></h2><div class="ts" id="loadS"></div></div></div>
 <div class="toasts" id="toasts" role="status"></div><div id="tip" class="hidden"></div><div id="drop" class="drop hidden">Drop songs to add them</div>
 <audio id="a0"></audio><audio id="a1"></audio>
-<script>window.AURA_PHONE="600fabc5"</script>
+<script>window.AURA_PHONE="f1188bcc"</script>
 <script>
 (() => {
 'use strict';
@@ -1249,26 +1249,29 @@ async function binOne(f,to){ // Drive may refuse to move a song while it lies in
   }catch(e){if(e.off||e.auth||![400,403].includes(e.http)||/rate|quota/i.test(e.why||''))throw e;err=e;rep(`bin, way ${w}: ${e.why||''} ${e.message}`);}
   throw err||new Error('Google Drive did not move it');
 }
-function runBin(){return binRun||=(async()=>{let lock=null;Object.assign(Bin,{n:0,ok:0,bad:0,err:''});setTimeout(()=>paintPhone(true));
-  try{lock=await navigator.wakeLock?.request('screen').catch(()=>null);const to=await binDir(),l=await binList();
-    for(const id of PREF.binJ||[])if(!l.some(f=>f.id===id)){const f=await Dr.json(`/drive/v3/files/${id}?fields=id,name,parents`).catch(e=>{if(e.http===404)return null;throw e;});if(f)l.unshift(f);}
-    Bin.n=l.length;rep(`restoring ${l.length} songs`);paintPhone(true);
-    const one=async()=>{const f=l.shift();if(!f)return;try{await binOne(f,to);Bin.ok++;}catch(e){if(e.off||e.auth)throw e;rep(`not restored: ${f.name}: ${e.message}`);if(e.http!==404){Bin.bad++;Bin.err=String(e.message).replace(/\.$/,'');}}paintPhone();};
-    if(l.length){await one();if(Bin.bad){PREF.bin='no';throw new Error(Bin.err);}} // the first song shows whether Drive allows it
-    await Promise.all([0,1,2,3].map(async()=>{while(l.length&&PREF.bin==='go')await one();}));
-    if(PREF.bin==='go'){PREF.binN=(await Dr.find(`'${to}' in parents`,'id')).length;PREF.bin='done';rep(`restored, ${PREF.binN} in the folder, ${Bin.bad} not`);toast(`${pl(PREF.binN,'song')} are in “${BACK}” now`);}
-  }catch(e){Bin.err=e.off?'':e.message;rep('bin stopped: '+e.message);}finally{await binSave();lock?.release?.().catch(()=>{});binRun=null;setTimeout(()=>paintPhone(true));}})();}
+const busyG=e=>e.http===429||e.http>=500||(e.http===403&&/rate|quota|limit/i.test(e.why||''));
+function runBin(){return binRun||=(async()=>{let lock=null;const seen=new Set(),good=new Set();Object.assign(Bin,{n:0,ok:0,bad:0,err:'',wait:0,slow:0});setTimeout(()=>paintPhone(true));
+  try{lock=await navigator.wakeLock?.request('screen').catch(()=>null);const to=await binDir();
+    for(let r=1,late=0;PREF.bin==='go';r++){ // Google does not always name all songs at once, so Aura asks again until the bin is really empty
+      const all=await binList(),l=all.filter(f=>!seen.has(f.id));if(r===1)for(const id of PREF.binJ||[])if(!l.some(f=>f.id===id)){const f=await Dr.json(`/drive/v3/files/${id}?fields=id,name,parents`).catch(e=>{if(e.http===404)return null;throw e;});if(f)l.unshift(f);}
+      rep(`bin round ${r}: ${all.length} songs, ${l.length} new`);if(!l.length){if(all.some(f=>good.has(f.id))&&late++<8){await sleepMs(4000);continue;}break;}late=0;for(const f of l)seen.add(f.id);Bin.n+=l.length;paintPhone(true);
+      const one=async()=>{while(Date.now()<Bin.wait){await sleepMs(500);paintPhone();}const f=l.shift();if(!f)return;try{await binOne(f,to);good.add(f.id);Bin.ok++;Bin.slow=0;}catch(e){if(e.off||e.auth)throw e;if(busyG(e)&&Bin.slow<40){l.push(f);Bin.slow++;Bin.wait=Date.now()+Math.min(120,15*Bin.slow)*1000;rep(`bin: Google is busy, ${e.why||e.http}`);}else if(e.http===404)Bin.n--;else{rep(`not restored: ${f.name}: ${e.message}`);Bin.bad++;Bin.err=String(e.message).replace(/\.$/,'');}}paintPhone();};
+      if(r===1){while(!Bin.ok&&!Bin.bad&&l.length)await one();if(Bin.bad){PREF.bin='no';throw new Error(Bin.err);}} // the first song shows whether Drive allows it
+      await Promise.all([0,1,2,3].map(async()=>{while(l.length&&PREF.bin==='go')await one();}));}
+    if(PREF.bin==='go'){PREF.binN=(await Dr.find(`'${to}' in parents`,'id')).length;PREF.bin='done';PREF.binV=2;rep(`restored, ${PREF.binN} in the folder, ${Bin.bad} not`);toast(`All done. ${pl(PREF.binN,'song')} are in “${BACK}”`);}
+  }catch(e){Bin.err=e.off?'':e.message;rep('bin stopped: '+e.message);if(PREF.bin==='go'&&!e.off&&!e.auth)setTimeout(()=>binGo(),45e3);}finally{await binSave();lock?.release?.().catch(()=>{});binRun=null;setTimeout(()=>paintPhone(true));}})();}
 async function binAsk(me){ // asked once by itself, and any time from the iPhone page
   if(binRun||!Dr.ready)return;if(!navigator.onLine)return me&&toast('This needs the internet','err');let l;if(me)loading('Looking in the Drive Trash');try{l=await binList();}catch(e){rep('bin: '+e.message);if(me)toast(e.message,'err');return;}finally{if(me)loaded();}
   if(!l.length){if(me)toast('No songs in the Drive Trash');return;}if(!me&&(document.hidden||!$('ov').classList.contains('hidden')))return;
   modal(`<h2>Restore ${pl(l.length,'song')}?</h2><p>They are in the Trash of your Google Drive. Aura puts all of them into one folder, “${BACK}”, in My Drive. Not into their old folder.</p><div class="acts"><button class="btn" id="bnN">Not now</button><button class="btn go" id="bnY">Restore</button></div>`);
   $('bnN').onclick=()=>{PREF.bin='no';binSave();shut();};$('bnY').onclick=()=>{PREF.bin='go';binSave();shut();go({t:'phone'});$('view').scrollTop=0;runBin();};
 }
-const binGo=first=>{if(PREF.bin==='go')runBin();else if(first&&!PREF.bin)binAsk();};
+const binGo=first=>{if(PREF.bin==='go')return runBin();if(!first)return;if(!PREF.bin)return binAsk();
+  if(PREF.binN&&PREF.binV!==2)binList().then(l=>{if(l.length){PREF.bin='go';runBin();toast(`Restoring the other ${pl(l.length,'song')}`);}else PREF.binV=2;binSave();}).catch(e=>rep('bin: '+e.message));}; // an older Aura stopped too early: go on, you already said yes
 function binP(){
-  if(binRun)return`<div><h2>${Bin.n?`Restoring ${num(Math.min(Bin.n,Bin.ok+Bin.bad+1))} of ${num(Bin.n)} songs`:'Looking in the Drive Trash'}</h2><p>They go into “${BACK}” in My Drive. Keep Aura open until this is done.</p></div><div class="bar"><i style="width:${Bin.n?100*(Bin.ok+Bin.bad)/Bin.n:0}%"></i></div>`;
+  if(binRun)return`<div><h2>${Bin.n?`Restoring ${num(Math.min(Bin.n,Bin.ok+Bin.bad+1))} of ${num(Bin.n)} songs`:'Looking in the Drive Trash'}</h2><p>${Date.now()<Bin.wait?`Google asked Aura to wait. It goes on in ${Math.ceil((Bin.wait-Date.now())/1000)} seconds.`:`They go into “${BACK}” in My Drive.`} Keep Aura open until this is done.</p></div><div class="bar"><i style="width:${Bin.n?100*(Bin.ok+Bin.bad)/Bin.n:0}%"></i></div>`;
   if(PREF.bin==='go')return`<div><h2>Restoring is not finished</h2><p>${Bin.err?esc(Bin.err):'It goes on when you are online.'}</p></div><button class="btn go" data-act="ph-bin-go">Continue</button>`;
-  if(PREF.bin==='done')return`<div><h2>${pl(PREF.binN||0,'song')} are in “${BACK}”</h2><p>The folder is in My Drive, next to your Music folder. Aura does not play it.${Bin.bad?` ${pl(Bin.bad,'song')} could not be restored: ${esc(Bin.err)}.`:''}</p></div><button class="btn" data-act="ph-bin-ok">OK, hide this</button>`;
+  if(PREF.bin==='done')return`<div><h2>All done. ${pl(PREF.binN||0,'song')} are in “${BACK}”</h2><p>${Bin.bad?'':'The Drive Trash has no songs any more. '}The folder is in My Drive, next to your Music folder. Aura does not play it.${Bin.bad?` ${pl(Bin.bad,'song')} could not be restored: ${esc(Bin.err)}.`:''}</p></div><button class="btn" data-act="ph-bin-ok">OK, hide this</button>`;
   return Bin.err?`<div><h2>Google Drive did not allow it</h2><p>${esc(Bin.err)}. The songs are still in the Drive Trash.</p></div><button class="btn" data-act="ph-bin">Try again</button>`:'';
 }
 
