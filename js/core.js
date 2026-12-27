@@ -1,6 +1,9 @@
 'use strict';
 // ============================================================ STATE
-// PHONE is set in index.html: true on an iPhone, false on a computer
+// PHONE is set in index.html: true on an iPhone, false on a computer. It decides how Aura works.
+// SLIM decides how Aura looks: one column with tabs at the bottom. Always on an iPhone, and on a computer while the window is narrow.
+const NARROW = matchMedia('(max-width: 699px)');
+let SLIM = PHONE || NARROW.matches;
 const $ = id => document.getElementById(id),
   qa = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -1885,7 +1888,7 @@ function stop() {
   Map2.cur = null;
   Map2.path = null;
   document.body.classList.remove('busy');
-  if (PHONE) document.body.classList.remove('has');
+  document.body.classList.remove('has');
   renderNow();
 }
 function toggle() {

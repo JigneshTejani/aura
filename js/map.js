@@ -356,7 +356,7 @@ const Map2 = {
         H = this.H,
         act = this.active;
       this.f.gain = dark() ? 1.15 : 1.25;
-      this.f.mask = [PHONE ? 1e-5 : Math.min(0.5, (m.l + m.w * 0.05) / W) || 0.02, 1e-5, 1e-5, 0.34];
+      this.f.mask = [SLIM ? 1e-5 : Math.min(0.5, (m.l + m.w * 0.05) / W) || 0.02, 1e-5, 1e-5, 0.34];
       this.f.b = MK.map(k => {
         const q = MOODS[k],
           [x, y] = this.px(q.x, q.y);

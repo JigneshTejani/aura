@@ -1,6 +1,6 @@
 // Keeps Aura on the device, so it opens without internet. Songs are not kept here: the iPhone player saves them by itself.
 // VERSION must change with every change of any file. That is how an iPhone or a computer notices a new version.
-const VERSION = 'aura-48d21579';
+const VERSION = 'aura-7b306400';
 const FILES = [
   './',
   'manifest.webmanifest',
@@ -14,8 +14,8 @@ const FILES = [
   'js/look.js',
   'js/ui.js',
   'assets/ear.js',
-  'assets/icon-180.png',
-  'assets/icon-512.png',
+  'assets/logo-180.png',
+  'assets/logo-512.png',
   'assets/fonts/anek-latin.woff2',
   'assets/fonts/anek-gujarati.woff2',
   'assets/fonts/anek-devanagari.woff2',

@@ -1525,12 +1525,13 @@ const shareSoon = () => {
 };
 
 // ============================================================ PHONE SCREENS
+// The tabs, the library chips and the search page are also used on a computer while the window is narrow
 const TABS = [
   ['home', 'home', 'For you'],
   ['all', 'note', 'Songs'],
   ['eq', 'eq', 'Equalizer'],
   ['find', 'search', 'Search'],
-  ['phone', 'phone', 'iPhone'],
+  PHONE ? ['phone', 'phone', 'iPhone'] : ['more', 'dots', 'More'],
 ];
 const LIBV = [
   'all',
@@ -1550,12 +1551,12 @@ const LIBV = [
   'dup',
   'trash',
 ];
-const tabOf = v => (v.t === 'mix' || v.t === 'insights' ? 'home' : LIBV.includes(v.t) ? 'all' : v.t);
+const tabOf = v => (LIBV.includes(v.t) ? 'all' : v.t === 'mix' || (PHONE && v.t === 'insights') ? 'home' : ['insights', 'discover'].includes(v.t) ? 'more' : v.t);
 function tabsP() {
   const on = tabOf(S.view);
   $('side').innerHTML = TABS.map(
     ([t, i, l]) =>
-      `<button class="tab${on === t ? ' on' : ''}" data-go="${t}"${on === t ? ' aria-current="page"' : ''}>${ic(i)}<span>${l}</span>${t === 'phone' ? '<i class="pip" hidden></i>' : ''}</button>`,
+      `<button class="tab${on === t ? ' on' : ''}" data-${t === 'more' ? 'act' : 'go'}="${t}"${on === t ? ' aria-current="page"' : ''}>${ic(i)}<span>${l}</span>${t === 'phone' ? '<i class="pip" hidden></i>' : ''}</button>`,
   ).join('');
   $('main').dataset.v = S.view.t;
   pipP();

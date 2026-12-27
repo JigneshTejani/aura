@@ -12,11 +12,8 @@
     <meta name="apple-mobile-web-app-title" content="Aura" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="assets/icon-180.png" />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.35' cy='.3'%3E%3Cstop stop-color='%23ffe3b0'/%3E%3Cstop offset='.5' stop-color='%23ff6f91'/%3E%3Cstop offset='1' stop-color='%234b3fc0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E"
-    />
+    <link rel="apple-touch-icon" href="assets/logo-180.png" />
+    <link rel="icon" type="image/png" href="assets/logo-180.png" />
     <script>
       // Opened as a file from the disk, Aura has no place for its data. So it goes to its address.
       if (location.protocol === 'file:') location.replace('https://jigneshtejani.github.io/aura/');
@@ -29,7 +26,8 @@
     <link rel="stylesheet" href="css/player.css" />
     <link rel="stylesheet" href="css/phone.css" id="phoneCss" />
     <script>
-      document.getElementById('phoneCss').disabled = !PHONE;
+      // On a computer, a narrow window gets the iPhone layout too.
+      document.getElementById('phoneCss').media = PHONE ? 'all' : '(max-width: 699px)';
     </script>
   </head>
   <body class="paused">

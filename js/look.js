@@ -17,7 +17,7 @@ function setGrid(b) {
   $('view').scrollTop = y;
 }
 function mosaic(ids) {
-  const N = PHONE ? 12 : 26,
+  const N = SLIM ? 12 : 26,
     l = [],
     seen = new Set();
   for (const any of [0, 1])
@@ -1055,7 +1055,7 @@ const Full = {
       .catch(() => {});
     requestAnimationFrame(() =>
       qa('h1>span,.who>span', e).forEach(s => {
-        const o = s.scrollWidth - s.parentNode.clientWidth + (PHONE ? 34 : 42);
+        const o = s.scrollWidth - s.parentNode.clientWidth + (SLIM ? 34 : 42);
         if (o > 43) {
           s.style.setProperty('--mx', -o + 'px');
           s.style.setProperty('--ms', (3 + o / 34).toFixed(1) + 's');
@@ -1427,6 +1427,14 @@ const ACTL = {
   },
   'menu-now': b => S.cur && songMenu(S.cur, b),
   'info-now': () => S.cur && infoBox(S.cur),
+  more: b =>
+    menu(b, [
+      ['globe', 'Discover', () => go({ t: 'discover' })],
+      ['chart', 'Your listening', () => go({ t: 'insights' })],
+      null,
+      ['file', 'Add downloaded songs', () => ACT.import()],
+      ['gear', 'Settings', settingsBox],
+    ]),
   'list-menu': b =>
     menu(
       b,
@@ -1490,6 +1498,6 @@ const TOOL = {
 const tools = l =>
   !l?.length
     ? ''
-    : PHONE
+    : SLIM
       ? `<button class="btn sq" data-act="list-menu" data-k="${l.join('|')}" aria-label="More">${ic('dots')}</button>`
       : l.map(k => `<button class="btn" data-act="${k}">${TOOL[k][1]}</button>`).join('');

@@ -3491,3 +3491,68 @@ body.cook #eqOn {
     justify-self: start;
   }
 }
+
+/* A medium window on a computer: the menu shows only its icons. Below 700 pixels, phone.css takes over. */
+@media (min-width: 700px) and (max-width: 1000px) {
+  .mac .app {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+  .mac .side {
+    padding: 22px 10px 14px;
+  }
+  .mac .brand {
+    padding: 0 0 20px;
+    justify-content: center;
+  }
+  .mac .nav {
+    justify-content: center;
+    padding: 0;
+  }
+  .mac .nav span,
+  .mac .nav b,
+  .mac .side h3,
+  .mac .brand span,
+  .mac .plx {
+    display: none;
+  }
+  .mac .hero {
+    margin: -76px -26px 0 -22px;
+  }
+  .mac .row {
+    grid-template-columns: 34px 48px minmax(0, 1fr) 38px 50px 38px;
+  }
+  .mac .now .row {
+    grid-template-columns: 30px 48px minmax(0, 1fr) 38px 38px;
+  }
+  .mac .row .why {
+    display: none;
+  }
+  .mac .pb {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 1.1fr) auto;
+    gap: 14px;
+  }
+  .mac .vol {
+    display: none;
+  }
+  .mac .card {
+    width: min(70vh, 40vw);
+  }
+  .mac .full .tr {
+    gap: 4px;
+  }
+  .mac .full .tr .ib {
+    width: 58px;
+    height: 58px;
+  }
+  .mac .full .tr .o {
+    width: 44px;
+    height: 44px;
+  }
+  .mac .full .pp {
+    width: 88px;
+    height: 88px;
+  }
+  .mac .md2 .ib {
+    width: 58px;
+  }
+}

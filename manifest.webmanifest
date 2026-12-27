@@ -10,12 +10,12 @@
   "theme_color": "#000000",
   "icons": [
     {
-      "src": "assets/icon-180.png",
+      "src": "assets/logo-180.png",
       "sizes": "180x180",
       "type": "image/png"
     },
     {
-      "src": "assets/icon-512.png",
+      "src": "assets/logo-512.png",
       "sizes": "512x512",
       "type": "image/png"
     }

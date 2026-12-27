@@ -17,7 +17,7 @@ function go(v, from, back) {
     history.pushState({ v }, '');
   }
   if (!Full.el.classList.contains('hidden')) Full.shut();
-  if (PHONE && !$('queue').classList.contains('hidden')) ACT.queue();
+  if (SLIM && !$('queue').classList.contains('hidden')) ACT.queue();
   clearTimeout(qT);
   S.q = '';
   $('q').value = '';
@@ -39,7 +39,7 @@ function go(v, from, back) {
       from.style.viewTransitionName = '';
     }
   };
-  same || (PHONE && !from) ? fn() : vt(fn, from && [from, 'cov']);
+  same || (SLIM && !from) ? fn() : vt(fn, from && [from, 'cov']);
 }
 const srcName = () => (S.view.t === 'mix' ? 'mix:' + S.view.v : S.view.t + (S.view.v ? ':' + S.view.v : ''));
 const never = () => {
@@ -84,7 +84,8 @@ function ids_() {
   return a;
 }
 function renderSide() {
-  if (PHONE) return tabsP();
+  if (SLIM) return tabsP();
+  delete $('main').dataset.v;
   const v = S.view,
     h = Brain.heardIds(),
     nv = S.tracks.reduce((n, t) => n + !h.has(t.id), 0),
@@ -243,7 +244,7 @@ const sorter = () =>
 const paintCovers = r => qa('canvas[data-cover]', r).forEach(c => cover(c, mix(c.dataset.cover)));
 function render() {
   render0();
-  if (PHONE && !$('app').classList.contains('hidden')) paintChips();
+  if (SLIM && !$('app').classList.contains('hidden')) paintChips();
 }
 function render0() {
   if ($('app').classList.contains('hidden')) return;
@@ -251,7 +252,7 @@ function render0() {
   rowsLeft = null;
   const v = S.view;
   $('main').classList.toggle('stuck', $('view').scrollTop > 14);
-  if (PHONE && PV[v.t]) return PV[v.t]();
+  if (SLIM && PV[v.t]) return PV[v.t]();
   if (S.q && !LISTS.includes(v.t)) {
     const a = ids_();
     return listView('Search', `${pl(a.length, 'song')} for “${esc(S.q)}”`, a, { sort: 1 });
@@ -1267,7 +1268,7 @@ function paintSeek() {
   const d = durNow(),
     p = shownPos(),
     c = p * d;
-  if (PHONE) $('pb').style.setProperty('--pp', (p * 100).toFixed(1) + '%');
+  $('pb').style.setProperty('--pp', (p * 100).toFixed(1) + '%');
   qa('.sk').forEach(e => {
     if (!e.dataset.k) {
       e.value = p * 1000;
@@ -1290,6 +1291,7 @@ function renderNow() {
   a.style.cssText = t?.art ? `background:url(${t.art})` : t ? tint(t) : '--k:var(--h)';
   a.textContent = t && !t.art ? initial(t.title) : '';
   document.title = t ? `${t.title} · Aura` : 'Aura';
+  if (!PHONE) document.body.classList.toggle('has', !!t);
   if (!Full.el.classList.contains('hidden')) t ? Full.fill() : Full.close();
   renderQueue();
   paintSeek();
@@ -1759,7 +1761,7 @@ const ACT = {
   },
   sound: () => {
     wire();
-    if (S.view.t === 'eq' && Full.el.classList.contains('hidden')) return PHONE ? null : go(S.eqBack || { t: 'home' });
+    if (S.view.t === 'eq' && Full.el.classList.contains('hidden')) return SLIM ? null : go(S.eqBack || { t: 'home' });
     S.eqBack = S.view.t === 'eq' ? S.eqBack : S.view;
     go({ t: 'eq' });
   },
@@ -1767,7 +1769,7 @@ const ACT = {
   queue: () => {
     const h = $('queue').classList.toggle('hidden');
     $('bQ').classList.toggle('on', !h);
-    $('queue').style.zIndex = Full.el.classList.contains('hidden') ? '' : PHONE ? 98 : 95;
+    $('queue').style.zIndex = Full.el.classList.contains('hidden') ? '' : SLIM ? 98 : 95;
     renderQueue();
   },
   full: () => (Full.el.classList.contains('hidden') ? Full.open() : Full.close()),
@@ -2178,7 +2180,10 @@ document.addEventListener('keydown', e => {
     e: ACT.sound,
     q: ACT.queue,
     n: ACT.full,
-    '/': () => $('q').focus(),
+    '/': () => {
+      if (SLIM && S.view.t !== 'find') go({ t: 'find' });
+      $('q').focus();
+    },
   }[e.key.length === 1 ? e.key.toLowerCase() : e.key];
   if (k) {
     e.preventDefault();
@@ -2363,8 +2368,22 @@ function keepOffline() {
     toast('A new version of Aura is ready', '', ['Open it', () => location.reload()]);
   });
 }
+// The window became narrow or wide: the computer player changes its layout right away
+function relayout() {
+  SLIM = PHONE || NARROW.matches;
+  const bar = document.querySelector('.np');
+  if (SLIM) bar.dataset.act = 'full';
+  else delete bar.dataset.act;
+  if (!SLIM && PV[S.view.t]) S.view = { t: 'all' }; // these pages only belong to the tabs
+  if (!isOpen()) return;
+  unmenu();
+  render();
+  renderNow();
+}
 async function startMac() {
   keepOffline();
+  relayout();
+  NARROW.addEventListener('change', relayout);
   const c = $('setMusic'),
     h = await dbGet(MUSIC).catch(() => null),
     mode = { mode: 'readwrite' };
