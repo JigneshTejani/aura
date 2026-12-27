@@ -261,6 +261,8 @@ body:not(.has) .pb{display:none}.pb::after{content:"";position:absolute;left:0;b
 .stepP p,.stepP li{color:var(--dim)}.stepP p{margin-top:8px}.stepP ol{list-style:decimal;padding-left:1.3em;margin-top:10px}.stepP li{padding:4px 0}.stepP b{color:var(--text)}.stepP a{color:var(--accent);font-weight:600}.stepP .in{width:100%;border-radius:14px;border:1.5px solid var(--line2);background:var(--bg);padding:12px 14px;margin-top:14px;outline:0;font-size:16px}.stepP .in:focus{border-color:var(--accent)}.stepP .acts{margin:16px 0 0}.stepP .acts .btn{flex:1;height:48px;border-radius:24px}.stepP .ok{min-height:1.4em;color:var(--text)}.stepP .folders{margin:14px 0 0;max-height:44dvh;overflow:auto}.stepP details{margin-top:14px;color:var(--dim)}
 [data-theme=light] .hero::before,[data-theme=light] .view::before{text-shadow:none}
 @media(max-height:760px){.full .big{width:min(100%,36dvh);margin-bottom:16px}.wel h1{font-size:88px}}
+
+#a0{position:fixed;left:0;top:0;width:400px;height:330px;max-width:none;opacity:0;pointer-events:none;z-index:-1}
 </style>
 </head>
 <body class="paused">
@@ -332,7 +334,7 @@ body:not(.has) .pb{display:none}.pb::after{content:"";position:absolute;left:0;b
 <div id="load" class="load hidden"><div><i></i><h2 id="loadT"></h2><div class="ts" id="loadS"></div></div></div>
 <div class="toasts" id="toasts" role="status"></div><div id="tip" class="hidden"></div><div id="drop" class="drop hidden">Drop songs to add them</div>
 <audio id="a0"></audio><audio id="a1"></audio>
-<script>window.AURA_PHONE="bc890258"</script>
+<script>window.AURA_PHONE="b4345157"</script>
 <script>
 (() => {
 'use strict';
@@ -1057,7 +1059,7 @@ decks.forEach((d,i)=>{const me=f=>e=>{if(d===au)f(e);};
   d.addEventListener('playing',me(()=>{if(PHONE){if(waitK)return;holdOff();arm();placeNow();}document.body.classList.remove('busy');}));d.addEventListener('waiting',me(()=>document.body.classList.add('busy')));
   d.addEventListener('loadedmetadata',me(()=>{if(PHONE&&waitK)return;if(L){L.x=0;L.last=0;}const t=S.map.get(S.cur);if(t){t.dur=au.duration;const e=document.querySelector(`.row[data-id="${CSS.escape(t.id)}"] .d`);if(e)e.textContent=fmt(t.dur);}paintSeek();}));
   d.addEventListener('ended',me(()=>{if(S.sleep==='end'){S.sleep=null;endListen('ended');renderBtns();showPaused();return;}if(S.repeat==='one'){endListen('ended');const t=S.map.get(S.cur);if(t){startListen(t);L.last=0;au.currentTime=0;au.play();return;}}next('auto');}));
-  d.addEventListener('play',me(()=>{pv.pause();S.since=Date.now();bookmark(true);save();try{localStorage.setItem('aura-now',WIN+Date.now());}catch{}document.body.classList.remove('paused');qa('.ppi').forEach(u=>u.setAttribute('href','#i-pause'));Map2.wake();Full.wake();}));
+  d.addEventListener('play',me(()=>{if(!pv.paused)pv.pause();S.since=Date.now();bookmark(true);save();try{localStorage.setItem('aura-now',WIN+Date.now());}catch{}document.body.classList.remove('paused');qa('.ppi').forEach(u=>u.setAttribute('href','#i-pause'));Map2.wake();Full.wake();}));
   d.addEventListener('pause',me(()=>{if(d.ended&&d.duration)return;showPaused();}));
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden){checkpoint();if(!au.paused&&!S.cue){bookmark();save();}}else{Map2.wake();Full.wake();watch();if(!S.srv&&!PHONE)ping();}});addEventListener('focus',()=>watch());
@@ -1260,13 +1262,18 @@ async function forget(ids){for(const p of ids){const r=LIB.files[p];if(!r?.s||!r
 
 // ---------------- Playing. iOS keeps exactly one thing alive on a locked screen: a plain audio element that never ends.
 // So every song is set to loop, and Aura changes to the next one just before the end, or right after the jump back to the start.
-const urls=new Map();let lastT=0,mineT=0,waitK=0,wavS=null;
-const quietUrl=()=>wavS||=URL.createObjectURL(new Blob([(()=>{const n=8000,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,16000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);return b;})()],{type:'audio/wav'}));
+const urls=new Map();let lastT=0,mineT=0,waitK=0;const wavS={};
+const quietUrl=(sec=1)=>wavS[sec]||=URL.createObjectURL(new Blob([(()=>{const n=8000*sec,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,16000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);return b;})()],{type:'audio/wav'}));
 // While you are paused, iOS freezes the page after about half a minute, and Play on the lock screen does nothing. A second, silent sound keeps Aura awake for a while.
-// Order matters: iOS shows the sound that was touched last, so the silent one always goes first.
-const keeper=$('a1');let keepT=0;
-function prime(){if(keeper.src)return;keeper.loop=true;keeper.src=quietUrl();keeper.play().then(()=>setTimeout(()=>{if(!keepT)keeper.pause();},1500),()=>keeper.removeAttribute('src'));}
-const holdOn=()=>{if(!keeper.src||!S.cur||S.cue)return;keeper.play().catch(e=>rep('hold: '+e.name));clearTimeout(keepT);keepT=setTimeout(holdOff,9e5);},holdOff=()=>{clearTimeout(keepT);keepT=0;if(!keeper.paused)keeper.pause();};
+// The lock screen shows Play or Pause for ONE sound. iOS prefers the bigger element, then the one that was touched last. So the song player is
+// an invisible big box (phone.css), the song is touched once more after every touch of the silent one, and the silent one is muted when it is
+// not needed and long enough not to start again. Otherwise the lock screen says "paused" while a song is running, or the other way round.
+const keeper=$('a1');let keepT=0,keepOk=0;
+{const p=$('a0');p.controls=true;p.tabIndex=-1;p.inert=true;p.setAttribute('aria-hidden','true');}
+const mine=()=>{if(au.paused)au.pause();else au.play().catch(()=>{});};
+const holdOff=()=>{clearTimeout(keepT);keepT=0;if(!keeper.muted||!keeper.paused){keeper.pause();keeper.muted=true;mine();}};
+function prime(){if(keepOk)return;keepOk=1;keeper.loop=true;keeper.src=quietUrl(300);keeper.play().then(()=>{if(!keepT)holdOff();},e=>{if(e.name==='NotAllowedError')keepOk=0;});}
+const holdOn=()=>{if(!keepOk||!S.cur||S.cue)return;keeper.muted=false;keeper.play().catch(e=>rep('hold: '+e.name));mine();clearTimeout(keepT);keepT=setTimeout(holdOff,9e5);};
 async function urlFor(id){const h=urls.get(id);if(h)return h;const t=S.map.get(id);if(!t)throw none();const f=await t.h.getFile(),b=urls.get(id);if(b)return b;const u=URL.createObjectURL(f);urls.set(id,u);return u;}
 function ahead(){ // the next two songs are made ready while this one plays
   const want=[S.cur,S.queue[S.qi-1]];let i=S.qi;for(let k=0;k<2;k++){i=nextP(i);if(i<0)break;const id=S.queue[i];want.push(id);if(!urls.has(id))urlFor(id).catch(e=>rep('not ready: '+e.message));}
