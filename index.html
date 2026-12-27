@@ -210,7 +210,7 @@ h1{font-size:33px}h2{font-size:21px}
 /* tabs */
 .side{grid-area:2/1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;padding:7px 6px max(calc(var(--sb) - 8px),7px);background:var(--panel);overflow:visible;z-index:21;position:relative}.has .side::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:84px;background:linear-gradient(transparent,var(--bg) 60%);pointer-events:none}.pb{z-index:22}
 .tab{position:relative;display:grid;justify-items:center;gap:1px;padding:4px 0 2px;color:var(--faint);font-size:12px;font-weight:600;line-height:1.35}.tab svg{width:26px;height:26px}.tab.on{color:var(--text)}.tab.on svg{color:var(--accent)}.tab:active{opacity:.6}
-.pip{position:absolute;top:3px;left:calc(50% + 10px);width:9px;height:9px;border-radius:50%;background:var(--accent);border:2px solid var(--panel);box-sizing:content-box;margin:-2px}.pip.bad{background:var(--danger)}
+.pip{position:absolute;top:3px;left:calc(50% + 10px);width:9px;height:9px;border-radius:50%;background:var(--accent);border:2px solid var(--panel);box-sizing:content-box;margin:-2px}.pip.bad{background:var(--danger)}.pip[hidden]{display:none}.pip.n{top:-2px;left:calc(50% + 4px);width:auto;min-width:11px;height:18px;padding:0 4px;border-radius:11px;color:var(--ink);font-size:11.5px;font-weight:700;font-style:normal;line-height:19px;text-align:center;font-variant-numeric:tabular-nums}.pip.n.bad{color:#fff}
 
 /* small player */
 .pb{grid-area:1/1;align-self:end;margin:0 9px 9px;height:66px;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:0 6px 0 9px;border-radius:20px;overflow:hidden;background:var(--raised);box-shadow:0 12px 34px rgba(0,0,0,.36)}
@@ -236,7 +236,7 @@ body:not(.has) .pb{display:none}.pb::after{content:"";position:absolute;left:0;b
 .row.far .ts::before{content:"";display:inline-block;width:15px;height:15px;margin:0 5px -2.5px 0;background:var(--faint);--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.2 18.5a4 4 0 0 1-.5-8 5.6 5.6 0 0 1 10.8-.9 4.5 4.5 0 0 1-.7 8.9z'/%3E%3C/svg%3E") center/contain no-repeat;-webkit-mask:var(--m);mask:var(--m)}.offline .row.far{opacity:.42}
 .folders{grid-template-columns:minmax(0,1fr)}.fold{padding:15px 16px}.empty{padding:26px 0}.pick.big{margin:0 0 30px;gap:9px}.pick.big .chip{height:42px;border-radius:21px;font-size:16px;padding:1px 17px 0}
 .learn{grid-template-columns:minmax(0,1fr);padding:20px 18px 19px;gap:14px;margin:0 0 14px}.learn .btn{justify-self:start;height:44px;border-radius:22px;padding:1px 22px 0}.learn h2{margin-bottom:4px;font-variant-numeric:tabular-nums}.learn p{font-variant-numeric:tabular-nums}.learn .bar{margin-top:0;height:6px}.learn .pick{margin:0}.learn .pick .chip{height:38px;border-radius:19px}
-.md .opt:has([data-sleep],[data-rate])>div:first-child{flex-basis:100%}.opts{margin-top:18px}.opt{flex-wrap:wrap}.opt .btn.sm{height:36px}.odd{flex-basis:100%;color:var(--dim);font-size:15px}.wait li{display:flex;gap:12px;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line)}.wait em{font-style:normal;color:var(--dim);font-size:14.5px;flex:none}
+.md .opt:has([data-sleep],[data-rate])>div:first-child{flex-basis:100%}.opts{margin-top:18px}.opt{flex-wrap:wrap}.opt .btn.sm{height:36px}.odd{flex-basis:100%;color:var(--dim);font-size:15px}.learn .pair{display:flex;gap:9px}.learn .pair .btn{flex:1;justify-content:center}.sent{border-top:1px solid var(--line);padding-top:17px;margin-top:4px}.sent h3{font-size:17px;margin:0 0 3px}.sent .wait{margin:9px 0 13px}.sent .btn.sm{height:36px;border-radius:18px;padding:1px 16px 0}.wait{overflow-wrap:anywhere}.wait li{display:flex;gap:12px;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line)}.wait em{font-style:normal;color:var(--dim);font-size:14.5px;flex:none}
 .stats{gap:16px 36px;margin:14px 0 30px}.stats b{font-size:33px}.log{grid-template-columns:minmax(0,1fr) auto}.log span:first-child{display:none}.dr{padding:8px 0}
 .sect{margin-bottom:13px}.sw{width:52px;height:31px;border-radius:16px}.sw::after{width:23px;height:23px}.sw:checked::after{left:25px}
 
@@ -332,7 +332,7 @@ body:not(.has) .pb{display:none}.pb::after{content:"";position:absolute;left:0;b
 <div id="load" class="load hidden"><div><i></i><h2 id="loadT"></h2><div class="ts" id="loadS"></div></div></div>
 <div class="toasts" id="toasts" role="status"></div><div id="tip" class="hidden"></div><div id="drop" class="drop hidden">Drop songs to add them</div>
 <audio id="a0"></audio><audio id="a1"></audio>
-<script>window.AURA_PHONE="fa3207af"</script>
+<script>window.AURA_PHONE="bc890258"</script>
 <script>
 (() => {
 'use strict';
@@ -712,7 +712,7 @@ const $=id=>document.getElementById(id), qa=(s,r=document)=>[...r.querySelectorA
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ic=(n,f)=>`<svg class="i${f?' f':''}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const EXT=['mp3','m4a','flac','wav','ogg','aac','opus','webm','mp4'], RATES=[.5,.75,1,1.1,1.2];
-const DATA='player-data.json', HIST='listening-history.json', SOUND='song-sounds.json', TRASH='_Aura Trash', INBOX='New Downloads';
+const DATA='player-data.json', HIST='listening-history.json', SOUND='song-sounds.json', TRASH='_Aura Trash', INBOX=PHONE?'iPhone Downloaded':'New Downloads';
 const blank=()=>({favorites:[],recent:[],playlists:[],metadata:{},eq:{enabled:true,preset:'Flat',preamp:0,bands:Array(10).fill(0),bass:0,treble:0,customPresets:[]},
   settings:{theme:'dark',volume:.8,shuffle:false,repeat:'none',playbackRate:1},trackInfo:{},wishlist:[],trash:[],files:0,recentAt:0,last:null,ai:{mood:'',moodAt:0,x:.5,y:.5,autoplay:true,words:{},lang:'en-IN'},sound:{even:true,fade:true}});
 const S={root:null,rootName:'',dir:null,tracks:[],map:new Map(),folders:new Map(),own:new Set(),view:{t:'home'},q:'',data:blank(),ear:{},hist:{version:1,startedAt:Date.now(),clearedAt:0,events:[]},
@@ -1176,29 +1176,39 @@ const Dr={
         if(f.mimeType===GFOLD){if(!p&&nm===SHARE){LIB.share={...LIB.share,dir:f.id};continue;}const q=one(p,nm);dirs[q]=f.id;next.push([q,f.id]);}else if(EXT.includes(extOf(nm))){files.push([one(p,nm),f]);n++;}}
       on?.(n);lvl=next;}
     return{dirs,files};},
+  live:new Map(),
+  async alive(id){ // a folder that lies in the bin of Drive must not get new songs
+    if(Date.now()-(this.live.get(id)||0)<3e5)return true;try{if((await this.json(`/drive/v3/files/${id}?fields=trashed`)).trashed)return false;}catch(e){if(e.http===404)return false;throw e;}this.live.set(id,Date.now());return true;},
   async folder(p){ // the folder in Drive for a path, made when it is not there yet
-    if(!p)return LIB.root;if(LIB.dirs[p])return LIB.dirs[p];const par=await this.folder(upOf(p)),nm=baseOf(p),h=await this.find(`mimeType='${GFOLD}' and '${par}' in parents and name='${nm.replace(/[\\']/g,'\\$&')}'`,'id');
-    const id=h[0]?.id||(await this.send('/drive/v3/files?fields=id',{name:nm,mimeType:GFOLD,parents:[par]})).id;LIB.dirs[p]=id;libSave();return id;},
-  async upload(op,r,p,on){const f=await(await songDir()).getFileHandle(r.k).then(h=>h.getFile()),F='id,md5Checksum,modifiedTime,size',par=await this.folder(upOf(p));
+    if(!p)return LIB.root;if(LIB.dirs[p]&&await this.alive(LIB.dirs[p]))return LIB.dirs[p];const par=await this.folder(upOf(p)),nm=baseOf(p),h=await this.find(`mimeType='${GFOLD}' and '${par}' in parents and name='${nm.replace(/[\\']/g,'\\$&')}'`,'id');
+    const id=h[0]?.id||(await this.send('/drive/v3/files?fields=id',{name:nm,mimeType:GFOLD,parents:[par]})).id;LIB.dirs[p]=id;this.live.set(id,Date.now());libSave();return id;},
+  async upload(op,r,p,on){const f=await(await songDir()).getFileHandle(r.k).then(h=>h.getFile()),F='id,md5Checksum,modifiedTime,size,trashed',par=await this.folder(upOf(p));
     if(!op.id){op.id=(await this.json('/drive/v3/files/generateIds?count=1&space=drive')).ids[0];await libNow();} // the name is fixed first, so trying again can never make a second copy
     let s;try{s=await this.call('/upload/drive/v3/files?uploadType=resumable&fields='+F,{method:'POST',headers:{'Content-Type':'application/json','X-Upload-Content-Type':mimeOf(p),'X-Upload-Content-Length':String(f.size)},body:JSON.stringify({id:op.id,name:baseOf(p),parents:[par]})});}catch(e){if(e.http===409)return this.json(`/drive/v3/files/${op.id}?fields=${F}`);throw e;}
     const uid=s.headers.get('X-GUploader-UploadID'),to=s.headers.get('Location')||(uid&&`${GAPI}/upload/drive/v3/files?uploadType=resumable&fields=${F}&upload_id=${uid}`);if(!to)throw new Error('Google Drive did not accept the song');
-    const x=await new Promise((y,n)=>{const q=new XMLHttpRequest();q.open('PUT',to);q.setRequestHeader('Content-Type',mimeOf(p));q.upload.onprogress=e=>on?.(e.loaded/f.size);q.onload=()=>q.status<300?y(JSON.parse(q.responseText||'{}')):n(Object.assign(new Error('Google Drive answered '+q.status),{http:q.status}));q.onerror=()=>n(Object.assign(new Error('No internet'),{off:1}));q.send(f);});
+    const x=await new Promise((y,n)=>{const q=new XMLHttpRequest();q.open('PUT',to);q.setRequestHeader('Content-Type',mimeOf(p));q.upload.onprogress=e=>on?.(e.loaded/f.size);q.onload=()=>{if(q.status<300)return y(JSON.parse(q.responseText||'{}'));let w='';try{w=JSON.parse(q.responseText).error.errors[0].reason;}catch{}n(Object.assign(new Error('Google Drive answered '+q.status),{http:q.status,why:w}));};q.onerror=()=>n(Object.assign(new Error('No internet'),{off:1}));q.send(f);});
     return x.id?x:this.json(`/drive/v3/files/${op.id}?fields=${F}`);}
 };
 
 // ---------------- Changes made on the phone wait here until there is internet, then go to Drive in order
 const Up={now:null,at:0};let opsRun=null;
-function runOps(){return opsRun||=(async()=>{
-  while(OPS.length){const op=OPS[0];
+const sentP=(...n)=>{PREF.sent=[...new Set([...(PREF.sent||[]),...n])].slice(-600);dbSet('pref',PREF).catch(()=>{});};
+function runOps(){return opsRun||=(async()=>{const later=new Set();
+  for(let op;op=OPS.find(o=>!later.has(o));){
     try{
-      if(op.o==='up'){const p=Object.keys(LIB.files).find(q=>LIB.files[q].k===op.k),r=p&&LIB.files[p];if(r&&!r.i){Up.now=p;Up.at=0;paintPhone();const x=await Dr.upload(op,r,p,v=>{Up.at=v;paintPhone();});r.i=x.id;r.h=x.md5Checksum||'';r.m=Date.parse(x.modifiedTime)||r.m;delete r.u;const q=pathOf(r);rep('uploaded '+baseOf(p));if(q&&q!==p)OPS.push({o:'mv',i:r.i,p:q});else if(!q)OPS.push({o:'rm',i:x.id});}}
+      if(op.o==='up'){const p=Object.keys(LIB.files).find(q=>LIB.files[q].k===op.k),r=p&&LIB.files[p];if(r&&!r.i){Up.now=p;Up.at=0;paintPhone();const x=await Dr.upload(op,r,p,v=>{Up.at=v;paintPhone();});r.i=x.id;r.h=x.md5Checksum||'';r.m=Date.parse(x.modifiedTime)||r.m;delete r.u;const q=pathOf(r);rep('uploaded '+baseOf(p));if(x.trashed){Dr.live.clear();if(q)OPS.push({o:'mv',i:r.i,p:q});}else if(op.f&&q&&(!x.size||+x.size===r.n))sentP(op.f);if(q&&q!==p)OPS.push({o:'mv',i:r.i,p:q});else if(!q)OPS.push({o:'rm',i:x.id});}}
       else if(op.o==='mv'){const par=await Dr.folder(upOf(op.p)),f=await Dr.json(`/drive/v3/files/${op.i}?fields=name,parents`),old=(f.parents||[]).filter(i=>i!==par),q=new URLSearchParams({fields:'id'});if(!f.parents?.includes(par)){q.set('addParents',par);if(old.length)q.set('removeParents',old.join(','));}await Dr.send(`/drive/v3/files/${op.i}?${q}`,{name:baseOf(op.p)},'PATCH');}
       else if(op.o==='rm')await Dr.send(`/drive/v3/files/${op.i}?fields=id`,{trashed:true},'PATCH');
-    }catch(e){if(e.http===404&&op.o!=='up'){rep('gone already: '+op.i);}else if(e.off||e.auth||e.http===401||(op.try=(op.try||0)+1)<4)throw e;else rep(`gave up on ${op.o}: ${e.message}`);}
-    finally{Up.now=null;}
-    OPS.splice(OPS.indexOf(op),1);libSave();paintPhone();}
-})().finally(()=>opsRun=null);}
+    }catch(e){
+      if(e.http===404&&op.o!=='up')rep('gone already: '+op.i);
+      else if(e.off||e.auth||e.http===401)throw e;
+      else if(op.o==='up'&&e.name==='NotFoundError'){const p=Object.keys(LIB.files).find(q=>LIB.files[q].k===op.k);rep('lost before it was sent: '+p);if(p){delete LIB.files[p];libSave();await rescan(true);}}
+      else if(op.o==='up'&&e.http===404&&!op.re){op.re=1;Dr.live.clear();continue;} // its folder was removed in Drive a moment ago: look again, or make it again
+      else if(op.o==='up'){op.no=/storageQuota/i.test(e.why||'')?'Your Google Drive is full':'Not sent, tries again later';rep(`not sent: ${e.message}`);later.add(op);libSave();continue;}
+      else if((op.try=(op.try||0)+1)<4)throw e;else rep(`gave up on ${op.o}: ${e.message}`);
+    }finally{Up.now=null;}
+    const k=OPS.indexOf(op);if(k>=0)OPS.splice(k,1);libSave();paintPhone();}
+})().finally(()=>{opsRun=null;paintPhone();});}
 
 // ---------------- Taking in what Drive has now
 function takeList({dirs,files}){
@@ -1318,7 +1328,11 @@ const shareSoon=()=>{if(!shareT&&Dr.ready)shareT=setTimeout(()=>shareDrive(),Mat
 const TABS=[['home','home','For you'],['all','note','Songs'],['find','search','Search'],['insights','chart','Listening'],['phone','phone','iPhone']];
 const LIBV=['all','folders','folder','fav','recent','never','lists','playlist','dup','trash'];
 const tabOf=v=>v.t==='mix'?'home':LIBV.includes(v.t)?'all':v.t;
-function tabsP(){const on=tabOf(S.view),n=OPS.filter(o=>o.o==='up').length;$('side').innerHTML=TABS.map(([t,i,l])=>`<button class="tab${on===t?' on':''}" data-go="${t}"${on===t?' aria-current="page"':''}>${ic(i)}<span>${l}</span>${t==='phone'&&(n||Dl.run||Ph.err)?`<i class="pip${Ph.err?' bad':''}"></i>`:''}</button>`).join('');$('main').dataset.v=S.view.t;}
+function tabsP(){const on=tabOf(S.view);$('side').innerHTML=TABS.map(([t,i,l])=>`<button class="tab${on===t?' on':''}" data-go="${t}"${on===t?' aria-current="page"':''}>${ic(i)}<span>${l}</span>${t==='phone'?'<i class="pip" hidden></i>':''}</button>`).join('');$('main').dataset.v=S.view.t;pipP();}
+const upsP=()=>{const by=new Map();for(const p in LIB.files)by.set(LIB.files[p].k,p);return OPS.filter(o=>o.o==='up'&&by.has(o.k)).map(o=>[by.get(o.k),o]);};
+function pipP(a=sumP()){ // only the number changes, never the button itself, so a tap is never lost
+  const e=document.querySelector('.tab .pip');if(!e)return;const n=upsP().length+(PREF.keep&&!PREF.paused?a.w-a.ws:0),bad=!!Ph.err||!!Ph.full,s=!n?'':n>9999?Math.floor(n/1000)+'k':n>999?(Math.floor(n/100)/10)+'k':String(n);
+  e.hidden=!n&&!bad;e.className='pip'+(n?' n':'')+(bad?' bad':'');if(e.textContent!==s)e.textContent=s;e.parentNode.setAttribute('aria-label',n?`iPhone, ${pl(n,'song')} left to sync`:'iPhone');}
 const chipsP=()=>{const t=S.view.t,c=(k,l,n)=>`<button class="chip" data-go="${k}" aria-pressed="${t===k||(k==='folders'&&t==='folder')||(k==='lists'&&t==='playlist')}">${l}${n?` <b>${num(n)}</b>`:''}</button>`;return`<nav class="lib" aria-label="Library">${c('all','All songs')}${c('folders','Folders')}${c('fav','Favorites')}${c('recent','Recently played')}${c('never','Never played')}${c('lists','Playlists')}${c('dup','Duplicates')}${c('trash','Trash',S.data.trash.length)}</nav>`;};
 function paintChips(){const V=$('view');if(LIBV.includes(S.view.t)&&!V.querySelector('.lib')){V.insertAdjacentHTML('afterbegin',chipsP());const n=V.querySelector('.lib'),b=n.querySelector('[aria-pressed=true]');if(b)n.scrollLeft=b.offsetLeft-n.offsetWidth/2+b.offsetWidth/2;}}
 function listsP(){$('view').innerHTML=`<div class="lh"><div><h1>Playlists</h1></div><button class="btn" data-act="new-pl">${ic('plus')}New</button></div>${S.data.playlists.length?`<div class="folders">${S.data.playlists.map(p=>`<button class="fold" data-go="playlist" data-v="${esc(p.id)}">${ic('list')}<div class="nw"><div class="tt">${esc(p.name)}</div><div class="ts">${pl(p.trackIds.filter(i=>S.map.has(i)).length,'song')}</div></div></button>`).join('')}</div>`:empty('No playlists yet','Press New, or save any mood list as a playlist.')}`;}
@@ -1329,13 +1343,19 @@ function paintRow(p){const t=S.map.get(p);for(const e of qa(`.row[data-id="${CSS
 const sumP=()=>{let n=0,s=0,b=0,sb=0,w=0,wb=0,ws=0,wsb=0;for(const p in LIB.files){if(p.startsWith(TRASH+'/'))continue;const r=LIB.files[p];n++;b+=r.n;if(r.s){s++;sb+=r.n;}if(wants(p)){w++;wb+=r.n;if(r.s){ws++;wsb+=r.n;}}}for(const j of Dl.act.values()){sb+=j.at;wsb+=j.at;}return{n,s,b,sb,w,wb,ws,wsb};};
 function saveP(){
   const a=sumP(),k=PREF.keep,all=k==='all',some=Array.isArray(k),left=a.w-a.ws,run=Dl.run,rt=Dl.rate(),eta=run&&rt>2e4?(a.wb-a.wsb)/rt:0;
-  const say=Ph.full?'This iPhone is full. Make some space, then press Continue.':!k?`Songs you play are saved by themselves. Save more to play them without internet.`:!left?'They play without internet.':run?`${GB(a.wsb)} of ${GB(a.wb)}${eta?`, about ${eta<90?'a minute':dur(eta)} left`:''}. Keep Aura open, or play music while it saves.`:PREF.paused?`${pl(left,'song')} left, ${GB(a.wb-a.wsb)}.`:!navigator.onLine?`${pl(left,'song')} left. This goes on when you are online.`:Ph.busy?'Checking Google Drive first.':`${pl(left,'song')} left.`;
-  return`<h2>${num(a.s)} of ${pl(a.n,'song')} saved</h2><p>${say}</p>${k&&left?`<div class="bar"><i style="width:${a.wb?100*a.wsb/a.wb:0}%"></i></div>`:''}
+  const here=`${num(a.ws)} of ${num(a.w)} are on this iPhone`,head=k&&left?`${pl(left,'song')} left to download`:some&&!a.w?'Choose folders below':k?`All ${pl(a.w,'song')}${some?' you chose':''} are on this iPhone`:`${num(a.s)} of ${pl(a.n,'song')} are on this iPhone`;
+  const say=Ph.full?`${here}. The iPhone is full now. Make some space, then press Continue.`:!k?`Songs you play are saved by themselves. Save more to play them without internet.`:!a.w?'Aura keeps them on this iPhone.':!left?'They play without internet.':run?`${here}, ${GB(a.wsb)} of ${GB(a.wb)}${eta?`. About ${eta<90?'a minute':dur(eta)} left`:''}. Keep Aura open, or play music while it downloads.`:PREF.paused?`${here}. Paused, ${GB(a.wb-a.wsb)} left.`:!navigator.onLine?`${here}. It goes on when you are online.`:Ph.busy?`${here}. Checking Google Drive first.`:`${here}.`;
+  return`<div><h2>${head}</h2><p>${say}</p></div>${k&&left?`<div class="bar"><i style="width:${a.wb?100*a.wsb/a.wb:0}%"></i></div>`:''}
    ${k&&left?`<button class="btn${run?'':' go'}" data-act="${run?'ph-pause':'ph-go'}">${run?'Pause':'Continue'}</button>`:''}
    <div class="pick" role="group" aria-label="What to save"><button class="chip" data-keep="all" aria-pressed="${all}">All songs, ${GB(a.b)}</button><button class="chip" data-keep="some" aria-pressed="${some}">Some folders</button><button class="chip" data-keep="" aria-pressed="${!k}">Only what I play</button></div>`;
 }
 function foldersP(){const k=PREF.keep;if(!Array.isArray(k))return'';const o=new Map();for(const p in LIB.files){if(p.startsWith(TRASH+'/'))continue;const f=p.includes('/')?p.slice(0,p.indexOf('/')):'/',x=o.get(f)||[0,0];x[0]++;x[1]+=LIB.files[p].n;o.set(f,x);}return[...o].sort((a,b)=>a[0].localeCompare(b[0])).map(([f,[n,b]],i)=>`<div class="opt"><label for="kf${i}"><strong>${esc(f==='/'?'Songs outside folders':f)}</strong><span>${pl(n,'song')}, ${GB(b)}</span></label><input type="checkbox" class="sw" id="kf${i}" data-kf="${esc(f)}" ${k.includes(f)?'checked':''}></div>`).join('');}
-function addP(){const w=OPS.filter(o=>o.o==='up').map(o=>Object.keys(LIB.files).find(p=>LIB.files[p].k===o.k)).filter(Boolean);return`<div><h2>Add songs</h2><p>Pick songs from this iPhone. They also go to “${INBOX}” in your Google Drive, so your Mac gets them by itself.</p></div><button class="btn go" data-act="import">${ic('plus')}Add</button>${w.length?`<ul class="wait">${w.slice(0,5).map(p=>`<li><span class="tt">${esc(S.map.get(p)?.title||baseOf(p))}</span><em>${Up.now===p?`Sending ${Math.round(Up.at*100)}%`:navigator.onLine?'Waiting':'Waits for internet'}</em></li>`).join('')}${w.length>5?`<li><span>and ${w.length-5} more</span></li>`:''}</ul>`:''}`;}
+function addP(){
+  const w=upsP(),n=w.length,d=opsRun?[]:PREF.sent||[],more=(l,k)=>l.length>k?`<li><span>and ${num(l.length-k)} more</span></li>`:'';w.sort((a,b)=>(b[0]===Up.now)-(a[0]===Up.now));
+  return`<div><h2>${n?`${pl(n,'song')} left to send to Drive`:'Add songs'}</h2><p>${n?`${n===1?'It goes':'They go'} to “${INBOX}” in your Google Drive. Keep Aura open until this is done.`:`Pick songs or a whole folder from this iPhone. They go to “${INBOX}” in your Google Drive, so your Mac gets them by itself. Choose the same folder again any time, Aura takes only the new songs.`}</p></div>
+   ${n?`<ul class="wait">${w.slice(0,5).map(([p,o])=>`<li><span class="tt">${esc(S.map.get(p)?.title||baseOf(p))}</span><em>${Up.now===p?`Sending ${Math.round(Up.at*100)}%`:!navigator.onLine?'Waits for internet':esc(o.no||'Waiting')}</em></li>`).join('')}${more(w,5)}</ul>`:''}
+   <div class="pair"><button class="btn go" data-act="import">${ic('plus')}Songs</button><button class="btn" data-act="import-dir">${ic('folder')}Folder</button></div>
+   ${d.length?`<div class="sent"><h3>${d.length===1?'This song is':`These ${num(d.length)} songs are`} in your Drive now</h3><p>You can delete ${d.length===1?'it':'them'} from the Files app.</p><ul class="wait">${d.slice(-5).reverse().map(x=>`<li><span class="tt">${esc(x)}</span></li>`).join('')}${more(d,5)}</ul><button class="btn sm" data-act="ph-sent">OK, hide this</button></div>`:''}`;}
 function driveP(){const s=LIB.share?.got;return`<div><strong>Google Drive</strong><span>${!Dr.ready?'Sign in again to get new songs. Saved songs keep playing.':Ph.err?esc(Ph.err):Ph.busy?esc(Ph.busy):!navigator.onLine?'No internet right now. Saved songs still play.':LIB.at?`${esc(LIB.name)}, checked ${when(LIB.at)}.`:'Not checked yet.'}${s&&Dr.ready?` Listening data from your Mac: ${when(s)}.`:''}</span></div>${Dr.ready?`<button class="btn sm" data-act="ph-sync" ${Ph.busy?'disabled':''}>Sync now</button>`:'<button class="btn sm go" data-act="ph-in">Sign in</button>'}${Ph.odd?`<p class="odd">Drive shows ${pl(Ph.odd,'song')} less than before. Aura kept them here. <button class="btn sm" data-act="ph-trust">Remove them here too</button></p>`:''}`;}
 function phoneView(){
   $('view').innerHTML=`<div class="lh"><div><h1>On this iPhone</h1></div></div><section class="learn" id="phS"></section><div id="phF"></div><section class="learn" id="phA"></section><div class="opts"><div class="opt" id="phD"></div>
@@ -1343,8 +1363,8 @@ function phoneView(){
    <div class="opt"><div><strong>Listening history</strong><span>${pl(S.hist.events.length,'listen')} since ${day(S.hist.startedAt)}.</span></div><button class="btn sm" data-act="clear-hist">Erase</button></div>
    <div class="opt"><div><strong>Saved songs</strong><span>Removes them from this iPhone only. They stay in Google Drive.</span></div><button class="btn sm" data-act="ph-wipe">Remove</button></div>
    <div class="opt"><div><strong>Something wrong?</strong><span>Copies a short report you can send to Claude. No passwords are in it.</span></div><button class="btn sm" data-act="ph-report">Copy report</button></div></div>`;paintPhone(true);$('phF').innerHTML=foldersP();}
-let paintT=0,pipOld='';
-function paintPhone(now){if(now!==true){if(!paintT)paintT=setTimeout(()=>{paintT=0;paintPhone(true);},260);return;}const pip=`${OPS.length?1:0}${Dl.run}${!!Ph.err}`;if(pip!==pipOld){pipOld=pip;tabsP();}if(S.view.t!=='phone'||!$('phS')||document.hidden)return;for(const[id,f]of[['phS',saveP],['phA',addP],['phD',driveP]]){const e=$(id),h=f();if(e.was!==h){e.was=h;e.innerHTML=h;}}}
+let paintT=0;
+function paintPhone(now){if(now!==true){if(!paintT)paintT=setTimeout(()=>{paintT=0;paintPhone(true);},S.view.t==='phone'?260:900);return;}if(document.hidden)return;pipP();if(S.view.t!=='phone'||!$('phS'))return;for(const[id,f]of[['phS',saveP],['phA',addP],['phD',driveP]]){const e=$(id),h=f();if(e.was!==h){e.was=h;e.innerHTML=h;}}}
 function keepP(k){PREF.keep=k==='some'?(Array.isArray(PREF.keep)?PREF.keep:[]):k;PREF.paused=false;Ph.full=false;dbSet('pref',PREF);Dl.stop();const y=$('view').scrollTop;phoneView();$('view').scrollTop=y;setTimeout(()=>Dl.fill(),300);}
 function askKeep(k){const a=sumP(),n=a.b-a.sb;if(k==='all'&&PREF.keep!=='all'&&n>3e8)return sure('Save all songs?',`This needs ${GB(n)} of space on the iPhone, and the same amount of internet. Use Wi-Fi, not mobile data.`,'Save all songs',()=>keepP(k));keepP(k);}
 Object.assign(window,{auraReport:()=>REP.join('\n')});
@@ -1378,19 +1398,31 @@ async function bootP(){
   if(IOS&&!HOMEAPP)return welP('home');if(!Dr.c?.id)return welP('key');if(!Dr.ready)return welP('sign');try{await rootP();}catch(e){failP(e);}
 }
 const online=()=>{rep(navigator.onLine?'online':'offline');document.documentElement.classList.toggle('offline',!navigator.onLine);paintPhone();if(navigator.onLine&&S.root)syncDrive('online');};addEventListener('online',online);addEventListener('offline',online);document.documentElement.classList.toggle('offline',!navigator.onLine);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(au.paused)holdOn();if(libT)libNow();if(S.root&&Dr.ready&&navigator.onLine)shareDrive();}else{holdOff();if(S.cur&&!S.cue)paintSeek();if(Dl.run)Dl.awake();else Dl.fill();if(S.root&&Date.now()-LIB.at>6e5)syncDrive('back');}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(au.paused)holdOn();if(libT)libNow();if(S.root&&Dr.ready&&navigator.onLine)shareDrive();}else{holdOff();if(S.cur&&!S.cue)paintSeek();paintPhone(true);if(Dl.run)Dl.awake();else Dl.fill();if(S.root&&(OPS.length||Date.now()-LIB.at>6e5))syncDrive('back');}});
 // ---------------- What the buttons of these screens do
 const PV={phone:phoneView,find:findP,lists:listsP};
 const ACTP={
   'ph-go':()=>{PREF.paused=false;Ph.full=false;dbSet('pref',PREF);for(const p in LIB.files)delete LIB.files[p].bad;Dl.fill();paintPhone(true);if(!navigator.onLine)toast('This goes on when you are online');},'ph-pause':()=>{PREF.paused=true;dbSet('pref',PREF);Dl.stop();paintPhone(true);},
-  'ph-sync':()=>syncDrive('you'),'ph-in':()=>Dr.c?.id&&Dr.c.secret?Dr.begin():toast('The Google key is missing. Remove Aura from the Home Screen and add it again.','err'),'ph-trust':()=>{Ph.trust=true;syncDrive('you');},'ph-report':reportP,
+  'ph-sync':()=>syncDrive('you'),'ph-in':()=>Dr.c?.id&&Dr.c.secret?Dr.begin():toast('The Google key is missing. Remove Aura from the Home Screen and add it again.','err'),'ph-trust':()=>{Ph.trust=true;syncDrive('you');},'ph-report':reportP,'import-dir':()=>pickP(true),'ph-sent':()=>{PREF.sent=[];dbSet('pref',PREF);paintPhone(true);},
   'ph-wipe':()=>sure('Remove saved songs?','They stay in your Google Drive. You can save them again any time.','Remove from iPhone',async()=>{PREF.keep='';dbSet('pref',PREF);Dl.stop();loading('Removing saved songs');await forget(Object.keys(LIB.files));loaded();render();toast('Removed from this iPhone');})
 };
 function clickP(q){let b;if(b=q('[data-keep]')){askKeep(b.dataset.keep);return true;}if(b=q('[data-root]')){useRoot(b.dataset.root,b.dataset.n);return true;}if(S.view.t==='phone'&&(b=q('[data-th]'))){setTheme(b.dataset.th);return true;}return false;}
 document.addEventListener('change',e=>{const f=e.target.dataset?.kf;if(f===undefined)return;const k=new Set(Array.isArray(PREF.keep)?PREF.keep:[]);e.target.checked?k.add(f):k.delete(f);PREF.keep=[...k];PREF.paused=false;dbSet('pref',PREF);Dl.stop();paintPhone(true);setTimeout(()=>Dl.fill(),500);});
 document.addEventListener('click',e=>{if(qa('.menu').length&&!e.target.closest('.menu')){e.stopPropagation();e.preventDefault();unmenu();}},true);
-function pickP(){let i=$('fileP');if(!i){i=document.createElement('input');i.type='file';i.id='fileP';i.className='sr';i.multiple=true;i.accept='audio/*,'+EXT.map(e=>'.'+e).join(',');i.onchange=()=>{bringIn(i.files).finally(()=>i.value='');};document.body.append(i);}i.click();}
-async function bringIn(files){const l=[...files],have=new Set(Object.keys(LIB.files).map(p=>baseOf(p).toLowerCase()+'|'+LIB.files[p].n)),nw=l.filter(f=>!have.has(f.name.normalize('NFC').toLowerCase()+'|'+f.size)),d=l.length-nw.length;if(d)toast(`${pl(d,'song')} already in your library`);if(nw.length)await importFiles(nw);}
+function pickP(dir){const id=dir===true?'dirP':'fileP';let i=$(id);if(!i){i=document.createElement('input');i.type='file';i.id=id;i.className='sr';if(dir===true)i.webkitdirectory=true;else{i.multiple=true;i.accept='audio/*,'+EXT.map(e=>'.'+e).join(',');}i.onchange=()=>{bringIn(i.files).finally(()=>i.value='');};document.body.append(i);}i.click();}
+const SYSDIR=/^(downloads|on my iphone|icloud drive)$/i,inP=f=>{const a=(f.webkitRelativePath||'').normalize('NFC').split('/').slice(0,-1).map(s=>s.trim()).filter(Boolean);if(SYSDIR.test(a[0]||''))a.shift();return a;}; // a picked folder keeps its name inside “iPhone Downloaded”
+async function bringIn(files){
+  if(!S.root)return;const l=[...files].filter(f=>EXT.includes(extOf(f.name))&&!(f.webkitRelativePath||f.name).split('/').some(s=>s.startsWith('.')));if(!l.length)return toast('No songs in that. Use mp3, m4a, flac, wav, ogg or opus files.','err');
+  const key=f=>f.name.normalize('NFC').toLowerCase()+'|'+f.size,have=new Map(),nw=[],old=[];for(const p in LIB.files)if(!p.startsWith(TRASH+'/'))have.set(baseOf(p).toLowerCase()+'|'+LIB.files[p].n,LIB.files[p]);
+  for(const f of l){const r=have.get(key(f));if(r===undefined){nw.push(f);have.set(key(f),null);}else old.push([f,r]);}
+  let n=0,err;if(nw.length){loading('Adding songs',`0 of ${num(nw.length)}`);
+    for(const f of nw)try{let d=await S.root.getDirectoryHandle(INBOX,{create:true});for(const s of inP(f))d=await d.getDirectoryHandle(s,{create:true});await writeFile(d,await freeName(d,f.name.normalize('NFC')),f);OPS.at(-1).f=f.name;$('loadS').textContent=`${num(++n)} of ${num(nw.length)}`;}catch(e){err=e;rep(`not added: ${f.name}: ${e.message}`);if(e.name==='QuotaExceededError')break;}
+    if(n){filesChanged();save();await libNow();}loaded();if(n)await rescan(true);}
+  sentP(...old.filter(([,r])=>r?.i).map(([f])=>f.name)); // picked again although Drive has them: these can go from the Files app too
+  const had=old.length?`${pl(old.length,'song')} already in your library`:'',why=err?.name==='QuotaExceededError'?'This iPhone is full.':err?.message;
+  if(err)toast(`Added ${n} of ${nw.length}. ${why}`,'err');else if(n)toast(`Added ${pl(n,'song')} to ${INBOX}${had?`. ${had}`:''}`,'',['Show',()=>go({t:'folder',v:INBOX})]);else toast(had);
+  paintPhone(true);if(n){syncDrive('add');Ear.fresh();}
+}
 function soundP(){
   const left=typeof S.sleep==='number'?Math.max(1,Math.round((S.sleep-Date.now())/6e4)):0;
   modal(`<h2>Speed and sleep timer</h2><div class="opt"><div><strong>Speed</strong></div><div class="pick" style="margin:0">${RATES.map(r=>`<button class="chip" data-rate="${r}" aria-pressed="${S.rate===r}">${r}×</button>`).join('')}</div></div>
@@ -1807,7 +1839,7 @@ setInterval(()=>{if(S.data.ai.mood&&!moodOn()){clearMood();if(S.view.t==='home')
     if(await can(h))await ready(w,h);else if(h){c.disabled=false;c.querySelector('em').textContent='Open';c.querySelector('span').textContent=`Continue with ${h.name}`;if(w==='music')$('setOther').classList.remove('hidden');}}
 })();
 window.__aura={S,save,useDir,Brain,Ear,Map2,Full,mix,feel,second,understand,load,next,toggle,playMix,decks,get au(){return au},get L(){return L},get G(){return G},get ac(){return ac},render,go,rescan,play,level,evenGain};
-if(PHONE&&window.AURA_TEST)Object.assign(window.__aura,{trash,rename,restore,syncDrive,shareDrive,Dr,Dl,Ph,forget,urls,merge3,keeper,sum:sumP,Disk});if(!PHONE&&window.AURA_TEST)Object.assign(window.__aura,{shareMac});
+if(PHONE&&window.AURA_TEST)Object.assign(window.__aura,{trash,rename,restore,syncDrive,shareDrive,Dr,Dl,Ph,forget,urls,merge3,keeper,sum:sumP,Disk,Up,q:()=>OPS});if(!PHONE&&window.AURA_TEST)Object.assign(window.__aura,{shareMac});
 })();
 </script>
 </body>
