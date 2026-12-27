@@ -210,7 +210,7 @@ h1{font-size:33px}h2{font-size:21px}
 /* tabs */
 .side{grid-area:2/1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;padding:7px 6px max(calc(var(--sb) - 8px),7px);background:var(--panel);overflow:visible;z-index:21;position:relative}.has .side::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:84px;background:linear-gradient(transparent,var(--bg) 60%);pointer-events:none}.pb{z-index:22}
 .tab{position:relative;display:grid;justify-items:center;gap:1px;padding:4px 0 2px;color:var(--faint);font-size:12px;font-weight:600;line-height:1.35}.tab svg{width:26px;height:26px}.tab.on{color:var(--text)}.tab.on svg{color:var(--accent)}.tab:active{opacity:.6}
-.pip{position:absolute;top:3px;left:calc(50% + 10px);width:9px;height:9px;border-radius:50%;background:var(--accent);border:2px solid var(--panel);box-sizing:content-box;margin:-2px}.pip.bad{background:var(--danger)}.pip[hidden],.learn[hidden]{display:none}.pip.n{top:-2px;left:calc(50% + 4px);width:auto;min-width:11px;height:18px;padding:0 4px;border-radius:11px;color:var(--ink);font-size:11.5px;font-weight:700;font-style:normal;line-height:19px;text-align:center;font-variant-numeric:tabular-nums}.pip.n.bad{color:#fff}
+.pip{position:absolute;top:3px;left:calc(50% + 10px);width:9px;height:9px;border-radius:50%;background:var(--accent);border:2px solid var(--panel);box-sizing:content-box;margin:-2px}.pip.bad{background:var(--danger)}.pip[hidden]{display:none}.pip.n{top:-2px;left:calc(50% + 4px);width:auto;min-width:11px;height:18px;padding:0 4px;border-radius:11px;color:var(--ink);font-size:11.5px;font-weight:700;font-style:normal;line-height:19px;text-align:center;font-variant-numeric:tabular-nums}.pip.n.bad{color:#fff}
 
 /* small player */
 .pb{grid-area:1/1;align-self:end;margin:0 9px 9px;height:66px;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:0 6px 0 9px;border-radius:20px;overflow:hidden;background:var(--raised);box-shadow:0 12px 34px rgba(0,0,0,.36)}
@@ -334,7 +334,7 @@ body:not(.has) .pb{display:none}.pb::after{content:"";position:absolute;left:0;b
 <div id="load" class="load hidden"><div><i></i><h2 id="loadT"></h2><div class="ts" id="loadS"></div></div></div>
 <div class="toasts" id="toasts" role="status"></div><div id="tip" class="hidden"></div><div id="drop" class="drop hidden">Drop songs to add them</div>
 <audio id="a0"></audio><audio id="a1"></audio>
-<script>window.AURA_PHONE="f1188bcc"</script>
+<script>window.AURA_PHONE="b4345157"</script>
 <script>
 (() => {
 'use strict';
@@ -1168,7 +1168,7 @@ const Dr={
     throw Object.assign(new Error(b.error?.message||'Google Drive answered '+r.status),{http:r.status,why});},
   json(p,o){return this.call(p,o).then(r=>r.json());},
   send(p,b,method='POST'){return this.json(p,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});},
-  async find(q,f,on){const out=[];let pt='';do{const j=await this.json('/drive/v3/files?'+new URLSearchParams({q:/trashed=/.test(q)?q:q+' and trashed=false',pageSize:'1000',fields:`nextPageToken,files(${f})`,spaces:'drive',...(pt?{pageToken:pt}:{})}));out.push(...(j.files||[]));on?.(j.files?.length||0);pt=j.nextPageToken||'';}while(pt);return out;},
+  async find(q,f,on){const out=[];let pt='';do{const j=await this.json('/drive/v3/files?'+new URLSearchParams({q:q+' and trashed=false',pageSize:'1000',fields:`nextPageToken,files(${f})`,spaces:'drive',...(pt?{pageToken:pt}:{})}));out.push(...(j.files||[]));on?.(j.files?.length||0);pt=j.nextPageToken||'';}while(pt);return out;},
   tops(){return this.find(`mimeType='${GFOLD}' and 'root' in parents`,'id,name');},
   async list(on){ // the whole music folder, level by level, many folders in one question
     const dirs={},files=[],names=new Set();let lvl=[['',LIB.root]],n=0;const one=(p,name)=>{let q=(p?p+'/':'')+name;for(let i=2;names.has(q.toLowerCase());i++)q=(p?p+'/':'')+name.replace(/(\.[^.]*)?$/,` (${i})$1`);names.add(q.toLowerCase());return q;};
@@ -1233,46 +1233,6 @@ function syncDrive(why){
     catch(e){Ph.busy='';Ph.err=e.off?'':e.message;rep('sync stopped: '+e.message);if(why==='you')toast(e.off?'No internet right now':e.message,'err');}
     finally{syncing=null;paintPhone();}
     if(why==='you'&&!Ph.err)toast('Everything is up to date');Dl.fill();})();
-}
-
-// ---------------- Songs from the bin of Google Drive come back into one folder of their own, never into their old place
-const BACK='Trashed Songs',Bin={n:0,ok:0,bad:0,way:0,err:''};let binRun=null;const binSave=()=>dbSet('pref',PREF).catch(()=>{});
-async function binList(){const own=LIB.dirs[TRASH];return(await Dr.find(`trashed=true and mimeType!='${GFOLD}' and 'me' in owners`,'id,name,parents')).filter(f=>EXT.includes(extOf(f.name))&&!(own&&f.parents?.includes(own)));} // what you deleted for good inside Aura stays in the bin
-async function binDir(){const h=await Dr.find(`mimeType='${GFOLD}' and 'root' in parents and name='${BACK}'`,'id');return h[0]?.id||(await Dr.send('/drive/v3/files?fields=id',{name:BACK,mimeType:GFOLD,parents:['root']})).id;}
-async function binOne(f,to){ // Drive may refuse to move a song while it lies in the bin, so there are three ways. The first one that works is kept.
-  const u=`/drive/v3/files/${f.id}?fields=id,trashed,parents`;let par=f.parents||[],err;
-  const mv=async b=>{const old=par.filter(i=>i!==to),r=await Dr.send(u+(par.includes(to)?'':'&addParents='+to)+(old.length?'&removeParents='+old.join(','):''),b,'PATCH');par=r.parents||par;return r;},out=()=>Dr.send(u,{trashed:false},'PATCH');
-  for(let w=Bin.way;w<3;w++)try{let r;
-    if(w===0)r=await mv({trashed:false});else if(w===1){await mv({});if(!par.includes(to))continue;r=await out();}
-    else{PREF.binJ=[...new Set([...(PREF.binJ||[]),f.id])];await binSave();await out();r=await mv({});PREF.binJ=PREF.binJ.filter(i=>i!==f.id);binSave();} // noted first, so a song can never be left in its old folder
-    par=r.parents||par;if(!r.trashed&&par.length===1&&par[0]===to){Bin.way=w;return;}
-  }catch(e){if(e.off||e.auth||![400,403].includes(e.http)||/rate|quota/i.test(e.why||''))throw e;err=e;rep(`bin, way ${w}: ${e.why||''} ${e.message}`);}
-  throw err||new Error('Google Drive did not move it');
-}
-const busyG=e=>e.http===429||e.http>=500||(e.http===403&&/rate|quota|limit/i.test(e.why||''));
-function runBin(){return binRun||=(async()=>{let lock=null;const seen=new Set(),good=new Set();Object.assign(Bin,{n:0,ok:0,bad:0,err:'',wait:0,slow:0});setTimeout(()=>paintPhone(true));
-  try{lock=await navigator.wakeLock?.request('screen').catch(()=>null);const to=await binDir();
-    for(let r=1,late=0;PREF.bin==='go';r++){ // Google does not always name all songs at once, so Aura asks again until the bin is really empty
-      const all=await binList(),l=all.filter(f=>!seen.has(f.id));if(r===1)for(const id of PREF.binJ||[])if(!l.some(f=>f.id===id)){const f=await Dr.json(`/drive/v3/files/${id}?fields=id,name,parents`).catch(e=>{if(e.http===404)return null;throw e;});if(f)l.unshift(f);}
-      rep(`bin round ${r}: ${all.length} songs, ${l.length} new`);if(!l.length){if(all.some(f=>good.has(f.id))&&late++<8){await sleepMs(4000);continue;}break;}late=0;for(const f of l)seen.add(f.id);Bin.n+=l.length;paintPhone(true);
-      const one=async()=>{while(Date.now()<Bin.wait){await sleepMs(500);paintPhone();}const f=l.shift();if(!f)return;try{await binOne(f,to);good.add(f.id);Bin.ok++;Bin.slow=0;}catch(e){if(e.off||e.auth)throw e;if(busyG(e)&&Bin.slow<40){l.push(f);Bin.slow++;Bin.wait=Date.now()+Math.min(120,15*Bin.slow)*1000;rep(`bin: Google is busy, ${e.why||e.http}`);}else if(e.http===404)Bin.n--;else{rep(`not restored: ${f.name}: ${e.message}`);Bin.bad++;Bin.err=String(e.message).replace(/\.$/,'');}}paintPhone();};
-      if(r===1){while(!Bin.ok&&!Bin.bad&&l.length)await one();if(Bin.bad){PREF.bin='no';throw new Error(Bin.err);}} // the first song shows whether Drive allows it
-      await Promise.all([0,1,2,3].map(async()=>{while(l.length&&PREF.bin==='go')await one();}));}
-    if(PREF.bin==='go'){PREF.binN=(await Dr.find(`'${to}' in parents`,'id')).length;PREF.bin='done';PREF.binV=2;rep(`restored, ${PREF.binN} in the folder, ${Bin.bad} not`);toast(`All done. ${pl(PREF.binN,'song')} are in “${BACK}”`);}
-  }catch(e){Bin.err=e.off?'':e.message;rep('bin stopped: '+e.message);if(PREF.bin==='go'&&!e.off&&!e.auth)setTimeout(()=>binGo(),45e3);}finally{await binSave();lock?.release?.().catch(()=>{});binRun=null;setTimeout(()=>paintPhone(true));}})();}
-async function binAsk(me){ // asked once by itself, and any time from the iPhone page
-  if(binRun||!Dr.ready)return;if(!navigator.onLine)return me&&toast('This needs the internet','err');let l;if(me)loading('Looking in the Drive Trash');try{l=await binList();}catch(e){rep('bin: '+e.message);if(me)toast(e.message,'err');return;}finally{if(me)loaded();}
-  if(!l.length){if(me)toast('No songs in the Drive Trash');return;}if(!me&&(document.hidden||!$('ov').classList.contains('hidden')))return;
-  modal(`<h2>Restore ${pl(l.length,'song')}?</h2><p>They are in the Trash of your Google Drive. Aura puts all of them into one folder, “${BACK}”, in My Drive. Not into their old folder.</p><div class="acts"><button class="btn" id="bnN">Not now</button><button class="btn go" id="bnY">Restore</button></div>`);
-  $('bnN').onclick=()=>{PREF.bin='no';binSave();shut();};$('bnY').onclick=()=>{PREF.bin='go';binSave();shut();go({t:'phone'});$('view').scrollTop=0;runBin();};
-}
-const binGo=first=>{if(PREF.bin==='go')return runBin();if(!first)return;if(!PREF.bin)return binAsk();
-  if(PREF.binN&&PREF.binV!==2)binList().then(l=>{if(l.length){PREF.bin='go';runBin();toast(`Restoring the other ${pl(l.length,'song')}`);}else PREF.binV=2;binSave();}).catch(e=>rep('bin: '+e.message));}; // an older Aura stopped too early: go on, you already said yes
-function binP(){
-  if(binRun)return`<div><h2>${Bin.n?`Restoring ${num(Math.min(Bin.n,Bin.ok+Bin.bad+1))} of ${num(Bin.n)} songs`:'Looking in the Drive Trash'}</h2><p>${Date.now()<Bin.wait?`Google asked Aura to wait. It goes on in ${Math.ceil((Bin.wait-Date.now())/1000)} seconds.`:`They go into “${BACK}” in My Drive.`} Keep Aura open until this is done.</p></div><div class="bar"><i style="width:${Bin.n?100*(Bin.ok+Bin.bad)/Bin.n:0}%"></i></div>`;
-  if(PREF.bin==='go')return`<div><h2>Restoring is not finished</h2><p>${Bin.err?esc(Bin.err):'It goes on when you are online.'}</p></div><button class="btn go" data-act="ph-bin-go">Continue</button>`;
-  if(PREF.bin==='done')return`<div><h2>All done. ${pl(PREF.binN||0,'song')} are in “${BACK}”</h2><p>${Bin.bad?'':'The Drive Trash has no songs any more. '}The folder is in My Drive, next to your Music folder. Aura does not play it.${Bin.bad?` ${pl(Bin.bad,'song')} could not be restored: ${esc(Bin.err)}.`:''}</p></div><button class="btn" data-act="ph-bin-ok">OK, hide this</button>`;
-  return Bin.err?`<div><h2>Google Drive did not allow it</h2><p>${esc(Bin.err)}. The songs are still in the Drive Trash.</p></div><button class="btn" data-act="ph-bin">Try again</button>`:'';
 }
 
 // ---------------- Saving songs on the phone
@@ -1405,14 +1365,13 @@ function addP(){
    ${d.length?`<div class="sent"><h3>${d.length===1?'This song is':`These ${num(d.length)} songs are`} in your Drive now</h3><p>You can delete ${d.length===1?'it':'them'} from the Files app.</p><ul class="wait">${d.slice(-5).reverse().map(x=>`<li><span class="tt">${esc(x)}</span></li>`).join('')}${more(d,5)}</ul><button class="btn sm" data-act="ph-sent">OK, hide this</button></div>`:''}`;}
 function driveP(){const s=LIB.share?.got;return`<div><strong>Google Drive</strong><span>${!Dr.ready?'Sign in again to get new songs. Saved songs keep playing.':Ph.err?esc(Ph.err):Ph.busy?esc(Ph.busy):!navigator.onLine?'No internet right now. Saved songs still play.':LIB.at?`${esc(LIB.name)}, checked ${when(LIB.at)}.`:'Not checked yet.'}${s&&Dr.ready?` Listening data from your Mac: ${when(s)}.`:''}</span></div>${Dr.ready?`<button class="btn sm" data-act="ph-sync" ${Ph.busy?'disabled':''}>Sync now</button>`:'<button class="btn sm go" data-act="ph-in">Sign in</button>'}${Ph.odd?`<p class="odd">Drive shows ${pl(Ph.odd,'song')} less than before. Aura kept them here. <button class="btn sm" data-act="ph-trust">Remove them here too</button></p>`:''}`;}
 function phoneView(){
-  $('view').innerHTML=`<div class="lh"><div><h1>On this iPhone</h1></div></div><section class="learn" id="phB" hidden></section><section class="learn" id="phS"></section><div id="phF"></div><section class="learn" id="phA"></section><div class="opts"><div class="opt" id="phD"></div>
+  $('view').innerHTML=`<div class="lh"><div><h1>On this iPhone</h1></div></div><section class="learn" id="phS"></section><div id="phF"></div><section class="learn" id="phA"></section><div class="opts"><div class="opt" id="phD"></div>
    <div class="opt"><div><strong>Look</strong></div><div class="pick" style="margin:0"><button class="chip" data-th="dark" aria-pressed="${dark()}">Dark</button><button class="chip" data-th="light" aria-pressed="${!dark()}">Light</button></div></div>
    <div class="opt"><div><strong>Listening history</strong><span>${pl(S.hist.events.length,'listen')} since ${day(S.hist.startedAt)}.</span></div><button class="btn sm" data-act="clear-hist">Erase</button></div>
-   <div class="opt"><div><strong>Google Drive Trash</strong><span>Brings songs back into one folder, “${BACK}”. Not into their old folder.</span></div><button class="btn sm" data-act="ph-bin">Restore songs</button></div>
    <div class="opt"><div><strong>Saved songs</strong><span>Removes them from this iPhone only. They stay in Google Drive.</span></div><button class="btn sm" data-act="ph-wipe">Remove</button></div>
    <div class="opt"><div><strong>Something wrong?</strong><span>Copies a short report you can send to Claude. No passwords are in it.</span></div><button class="btn sm" data-act="ph-report">Copy report</button></div></div>`;paintPhone(true);$('phF').innerHTML=foldersP();}
 let paintT=0;
-function paintPhone(now){if(now!==true){if(!paintT)paintT=setTimeout(()=>{paintT=0;paintPhone(true);},S.view.t==='phone'?260:900);return;}if(document.hidden)return;pipP();if(S.view.t!=='phone'||!$('phS'))return;for(const[id,f]of[['phB',binP],['phS',saveP],['phA',addP],['phD',driveP]]){const e=$(id),h=f();if(e.was!==h){e.was=h;e.innerHTML=h;e.hidden=!h;}}}
+function paintPhone(now){if(now!==true){if(!paintT)paintT=setTimeout(()=>{paintT=0;paintPhone(true);},S.view.t==='phone'?260:900);return;}if(document.hidden)return;pipP();if(S.view.t!=='phone'||!$('phS'))return;for(const[id,f]of[['phS',saveP],['phA',addP],['phD',driveP]]){const e=$(id),h=f();if(e.was!==h){e.was=h;e.innerHTML=h;}}}
 function keepP(k){PREF.keep=k==='some'?(Array.isArray(PREF.keep)?PREF.keep:[]):k;PREF.paused=false;Ph.full=false;dbSet('pref',PREF);Dl.stop();const y=$('view').scrollTop;phoneView();$('view').scrollTop=y;setTimeout(()=>Dl.fill(),300);}
 function askKeep(k){const a=sumP(),n=a.b-a.sb;if(k==='all'&&PREF.keep!=='all'&&n>3e8)return sure('Save all songs?',`This needs ${GB(n)} of space on the iPhone, and the same amount of internet. Use Wi-Fi, not mobile data.`,'Save all songs',()=>keepP(k));keepP(k);}
 Object.assign(window,{auraReport:()=>REP.join('\n')});
@@ -1436,7 +1395,7 @@ async function doneP(code){welP('wait',{t:'Signing in'});try{await Dr.finish(cod
 async function rootP(){welP('wait',{t:'Looking for your Music folder'});const l=(await Dr.tops()).sort((a,b)=>a.name.localeCompare(b.name)),m=l.filter(f=>/^(my )?music$/i.test(f.name.trim()));if(m.length===1)return useRoot(m[0].id,m[0].name);welP('pick',{l});}
 async function useRoot(id,name){LIB={v:1,root:id,name,at:0,dirs:{},files:{}};welP('wait',{t:'Reading your songs',say:'This takes a few seconds.'});try{takeList(await Dr.list(n=>{const e=$('welW');if(e)e.textContent=`${num(n)} songs found`;}));LIB.at=Date.now();await libNow();await openP(true);}catch(e){failP(e);}}
 async function openP(first){S.root=new PDir('');S.rootName=LIB.name;S.dir=boxDir;await start();document.body.classList.toggle('has',!!S.cur);history.replaceState({v:S.view},'');if(first)go({t:'phone'});
-  setTimeout(()=>Dl.check().then(()=>syncDrive('start')).catch(e=>{rep('check: '+e.message);return syncDrive('start');}).then(()=>binGo(!first)),first?200:1500);}
+  setTimeout(()=>Dl.check().then(()=>syncDrive('start')).catch(e=>{rep('check: '+e.message);syncDrive('start');}),first?200:1500);}
 async function bootP(){
   document.documentElement.classList.add('phone');Object.assign(ACT,ACTP);document.querySelector('.np').dataset.act='full';for(const e of qa('.sets,#setOther,#welHint'))e.remove();const q=new URLSearchParams(location.search),code=q.get('code'),st=q.get('state'),bad=q.get('error');
   if('serviceWorker'in navigator&&isSecureContext&&!window.AURA_NOSW)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{setInterval(()=>r.update().catch(()=>{}),36e5);}).catch(e=>rep('offline helper: '+e.message));navigator.serviceWorker?.addEventListener('message',e=>{if(e.data==='new')toast('A new version of Aura is ready','',['Open it',()=>location.reload()]);});
@@ -1445,13 +1404,13 @@ async function bootP(){
   if(LIB.root&&Object.keys(LIB.files).length)return openP();
   if(IOS&&!HOMEAPP)return welP('home');if(!Dr.c?.id)return welP('key');if(!Dr.ready)return welP('sign');try{await rootP();}catch(e){failP(e);}
 }
-const online=()=>{rep(navigator.onLine?'online':'offline');document.documentElement.classList.toggle('offline',!navigator.onLine);paintPhone();if(navigator.onLine&&S.root){syncDrive('online');binGo();}};addEventListener('online',online);addEventListener('offline',online);document.documentElement.classList.toggle('offline',!navigator.onLine);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(au.paused)holdOn();if(libT)libNow();if(S.root&&Dr.ready&&navigator.onLine)shareDrive();}else{holdOff();if(S.cur&&!S.cue)paintSeek();paintPhone(true);if(Dl.run)Dl.awake();else Dl.fill();if(S.root&&(OPS.length||Date.now()-LIB.at>6e5))syncDrive('back');if(S.root)binGo();}});
+const online=()=>{rep(navigator.onLine?'online':'offline');document.documentElement.classList.toggle('offline',!navigator.onLine);paintPhone();if(navigator.onLine&&S.root)syncDrive('online');};addEventListener('online',online);addEventListener('offline',online);document.documentElement.classList.toggle('offline',!navigator.onLine);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(au.paused)holdOn();if(libT)libNow();if(S.root&&Dr.ready&&navigator.onLine)shareDrive();}else{holdOff();if(S.cur&&!S.cue)paintSeek();paintPhone(true);if(Dl.run)Dl.awake();else Dl.fill();if(S.root&&(OPS.length||Date.now()-LIB.at>6e5))syncDrive('back');}});
 // ---------------- What the buttons of these screens do
 const PV={phone:phoneView,find:findP,lists:listsP};
 const ACTP={
   'ph-go':()=>{PREF.paused=false;Ph.full=false;dbSet('pref',PREF);for(const p in LIB.files)delete LIB.files[p].bad;Dl.fill();paintPhone(true);if(!navigator.onLine)toast('This goes on when you are online');},'ph-pause':()=>{PREF.paused=true;dbSet('pref',PREF);Dl.stop();paintPhone(true);},
-  'ph-sync':()=>syncDrive('you'),'ph-bin':()=>binAsk(true),'ph-bin-go':()=>runBin(),'ph-bin-ok':()=>{PREF.bin='no';Bin.err='';binSave();paintPhone(true);},'ph-in':()=>Dr.c?.id&&Dr.c.secret?Dr.begin():toast('The Google key is missing. Remove Aura from the Home Screen and add it again.','err'),'ph-trust':()=>{Ph.trust=true;syncDrive('you');},'ph-report':reportP,'import-dir':()=>pickP(true),'ph-sent':()=>{PREF.sent=[];dbSet('pref',PREF);paintPhone(true);},
+  'ph-sync':()=>syncDrive('you'),'ph-in':()=>Dr.c?.id&&Dr.c.secret?Dr.begin():toast('The Google key is missing. Remove Aura from the Home Screen and add it again.','err'),'ph-trust':()=>{Ph.trust=true;syncDrive('you');},'ph-report':reportP,'import-dir':()=>pickP(true),'ph-sent':()=>{PREF.sent=[];dbSet('pref',PREF);paintPhone(true);},
   'ph-wipe':()=>sure('Remove saved songs?','They stay in your Google Drive. You can save them again any time.','Remove from iPhone',async()=>{PREF.keep='';dbSet('pref',PREF);Dl.stop();loading('Removing saved songs');await forget(Object.keys(LIB.files));loaded();render();toast('Removed from this iPhone');})
 };
 function clickP(q){let b;if(b=q('[data-keep]')){askKeep(b.dataset.keep);return true;}if(b=q('[data-root]')){useRoot(b.dataset.root,b.dataset.n);return true;}if(S.view.t==='phone'&&(b=q('[data-th]'))){setTheme(b.dataset.th);return true;}return false;}
@@ -1887,7 +1846,7 @@ setInterval(()=>{if(S.data.ai.mood&&!moodOn()){clearMood();if(S.view.t==='home')
     if(await can(h))await ready(w,h);else if(h){c.disabled=false;c.querySelector('em').textContent='Open';c.querySelector('span').textContent=`Continue with ${h.name}`;if(w==='music')$('setOther').classList.remove('hidden');}}
 })();
 window.__aura={S,save,useDir,Brain,Ear,Map2,Full,mix,feel,second,understand,load,next,toggle,playMix,decks,get au(){return au},get L(){return L},get G(){return G},get ac(){return ac},render,go,rescan,play,level,evenGain};
-if(PHONE&&window.AURA_TEST)Object.assign(window.__aura,{trash,rename,restore,syncDrive,shareDrive,Dr,Dl,Ph,forget,urls,merge3,keeper,sum:sumP,Disk,Up,Bin,runBin,binAsk,pref:()=>PREF,q:()=>OPS});if(!PHONE&&window.AURA_TEST)Object.assign(window.__aura,{shareMac});
+if(PHONE&&window.AURA_TEST)Object.assign(window.__aura,{trash,rename,restore,syncDrive,shareDrive,Dr,Dl,Ph,forget,urls,merge3,keeper,sum:sumP,Disk,Up,q:()=>OPS});if(!PHONE&&window.AURA_TEST)Object.assign(window.__aura,{shareMac});
 })();
 </script>
 </body>
