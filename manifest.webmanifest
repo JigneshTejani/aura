@@ -1,1 +1,23 @@
-{"name":"Aura","short_name":"Aura","description":"Your songs, played by how you feel","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#17131f","theme_color":"#17131f","icons":[{"src":"icon-180.png","sizes":"180x180","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]}
+{
+  "name": "Aura",
+  "short_name": "Aura",
+  "description": "Your songs, played by how you feel",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "assets/icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
