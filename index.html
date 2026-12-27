@@ -1,12 +1,17 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" class="phone">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Aura"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#000000"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
 <title>Aura</title>
-<script>if("showDirectoryPicker"in window&&matchMedia("(hover:hover) and (pointer:fine)").matches&&!/[?&](code|error|phone)/.test(location.search))location.replace("mac.html")</script>
+<script>
+// One page for every device. A computer with Chrome, Edge or Brave gets the Mac player, everything else gets the iPhone player.
+(()=>{const mac="showDirectoryPicker"in window&&matchMedia("(hover:hover) and (pointer:fine)").matches&&!/[?&](code|error|phone)/.test(location.search);
+window[mac?"AURA_SITE":"AURA_PHONE"]="90ce0fe4";document.documentElement.classList.add(mac?"mac":"phone");
+if(/\/mac\.html$/.test(location.pathname)&&location.protocol!=="file:")history.replaceState(null,"","./");})();
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.35' cy='.3'%3E%3Cstop stop-color='%23ffe3b0'/%3E%3Cstop offset='.5' stop-color='%23ff6f91'/%3E%3Cstop offset='1' stop-color='%234b3fc0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
 <style>
 /* Anek by Ek Type: one family drawn for English, Hindi and Gujarati together (SIL Open Font License) */
@@ -287,6 +292,8 @@ body.cook .crv canvas,body.cook #eqOn{animation:wait1 .7s ease-in-out infinite a
 .set{border-radius:26px}.wel{background:var(--bg)}
 @media(max-width:1180px){.pb{grid-template-columns:minmax(0,1fr) minmax(360px,1.2fr) auto;gap:16px}.vol{width:70px}}
 @media(max-width:1000px){.eqp{grid-template-columns:minmax(0,1fr)}.kns{grid-area:auto;grid-template-columns:1fr 1fr}.eqb1{grid-area:auto;justify-self:start}}
+</style>
+<style id="phoneCss">
 
 /* ============ iPhone ============ */
 :root{--vw:1vw;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--map:min(45dvh,410px);--db:max(calc(var(--sb) - 12px),10px);--dh:62px}
@@ -366,7 +373,7 @@ ul.grid,.folders.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10p
 
 /* a wide screen (iPad, or Safari on a computer): the same player in the middle */
 @media(min-width:700px){:root{--vw:4.6px}html{background:#0b0b0b}body{left:50%;right:auto;width:460px;transform:translateX(-50%);overflow:hidden}}
-</style>
+</style><script>window.AURA_SITE&&document.getElementById("phoneCss").remove()</script>
 </head>
 <body class="paused">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -447,8 +454,8 @@ ul.grid,.folders.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10p
 <div id="load" class="load hidden"><div><i></i><h2 id="loadT"></h2><div class="ts" id="loadS"></div></div></div>
 <div class="toasts" id="toasts" role="status"></div><div id="tip" class="hidden"></div><div id="drop" class="drop hidden">Drop songs to add them</div>
 <audio id="a0"></audio><audio id="a1"></audio>
-<script>window.AURA_PHONE="3df4e000"</script>
-<script>
+<!-- The code in three parts: for both, only for the iPhone, for both. The last lines put together what this device needs. -->
+<script type="text/plain" id="c1">
 (() => {
 'use strict';
 // ============================================================ BRAIN
@@ -1003,7 +1010,7 @@ async function readTags0(t){ // read once, then remembered in the browser: openi
 const Ear={
   w:[],jobs:new Map(),n:0,state:'',
   async start(){
-    if(this.boot)return this.boot;return this.boot=(async()=>{if(PHONE&&!window.AURA_EAR)await new Promise(y=>{const x=document.createElement('script');x.src='aura/ear.js';x.onload=x.onerror=y;document.head.append(x);});const A=window.AURA_EAR;if(!A||!window.Worker){this.state='missing';return false;}
+    if(this.boot)return this.boot;return this.boot=(async()=>{if((PHONE||SITE)&&!window.AURA_EAR)await new Promise(y=>{const x=document.createElement('script');x.src='aura/ear.js';x.onload=x.onerror=y;document.head.append(x);});const A=window.AURA_EAR;if(!A||!window.Worker){this.state='missing';return false;}
       const raw=s=>unb64(s),gz=async s=>new Uint8Array(await new Response(new Blob([raw(s)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
       const d={init:1,fast:raw(A.fast),wasm:raw(A.wasm),nets:await Promise.all(A.nets.map(gz))},url=URL.createObjectURL(new Blob([A.worker],{type:'text/javascript'})),N=!PHONE&&(navigator.hardwareConcurrency||4)>=8?2:1;
       for(let i=0;i<N;i++){const w=new Worker(url);w.busy=0;w.onmessage=({data:m})=>{if(m.ready)return w.ok();const j=this.jobs.get(m.id);this.jobs.delete(m.id);w.busy--;j&&(m.err?j.n(new Error(m.err)):j.y(m.r));};w.onerror=e=>{w.bad=true;w.ok?.();for(const[k,j]of this.jobs)if(j.w===w){this.jobs.delete(k);j.n(new Error('worker stopped'));}};await new Promise(y=>{w.ok=y;w.postMessage(d);});if(!w.bad)this.w.push(w);}
@@ -1181,10 +1188,11 @@ setInterval(()=>{if(typeof S.sleep==='number'&&Date.now()>=S.sleep){S.sleep=null
 const SHARE='_Aura Sync',ME=PHONE?'iphone':'mac',YOU=PHONE?'mac':'iphone',SMEM='mac-state.json',SFILE=n=>[n+'.gz',n+'-sounds.gz'];
 const pack=async s=>new Blob([await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()],{type:'application/gzip'}),unpack=async b=>new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
 let shareM=null,shareD=null,shareB=false;const shareL={};
-async function shareMem(){if(PHONE)return shareM||={seen:0,them:0,sig:'',pub:[],...await dbGet('share').catch(()=>null)};let o=null;try{o=JSON.parse(await(await(await shareD.getFileHandle(SMEM)).getFile()).text());}catch{}return shareM={seen:0,them:0,sig:'',pub:[],...o};}
-const shareKeep=m=>{const{next,...o}=m;return PHONE?dbSet('share',o):writeFile(shareD,SMEM,JSON.stringify(o));};
+const memD=()=>SITE?S.dir:shareD; // the online page keeps these notes next to its working copy, because they belong together
+async function shareMem(){if(PHONE)return shareM||={seen:0,them:0,sig:'',pub:[],...await dbGet('share').catch(()=>null)};let o=null;try{o=JSON.parse(await(await(await memD().getFileHandle(SMEM)).getFile()).text());}catch{}return shareM={seen:0,them:0,sig:'',pub:[],ns:[],...o};}
+const shareKeep=m=>{const{next,...o}=m;return PHONE?dbSet('share',o):writeFile(memD(),SMEM,JSON.stringify(o));};
 const shareSig=()=>{const{settings,eq,sound,last,...d}=S.data,e=S.hist.events,z=e.at(-1);return[hash(JSON.stringify(d)),last?last.t:0,e.length,S.hist.clearedAt||0,z?z.t+':'+z.s:0].join('|');},evKey=e=>e.t+':'+e.s;
-async function shareBody(){const m=await shareMem(),sig=shareSig();if(sig===m.sig)return null;const n=Date.now(),has=new Set(PHONE?m.ev:[]);m.next={n,sig,data:JSON.stringify(S.data)};return pack(JSON.stringify({v:1,n,seen:m.seen,data:S.data,hist:{...S.hist,events:S.hist.events.filter(e=>!has.has(evKey(e)))}}));} // the phone sends only the listens the Mac does not have yet
+async function shareBody(){const m=await shareMem(),sig=shareSig();if(sig===m.sig)return null;const n=Date.now(),has=new Set(PHONE?m.ev:[]);m.next={n,sig,data:JSON.stringify(S.data)};if(SITE){m.ns=[...m.ns,n].slice(-600);await shareKeep(m);}return pack(JSON.stringify({v:1,n,seen:m.seen,data:S.data,hist:{...S.hist,events:S.hist.events.filter(e=>!has.has(evKey(e)))}}));} // the phone sends only the listens the Mac does not have yet
 async function shareDone(){const m=shareM;if(!m?.next)return;m.sig=m.next.sig;m.pub.push([m.next.n,m.next.data]);m.next=null;const k=m.pub.findLastIndex(x=>x[0]<=m.them);if(k>0)m.pub.splice(0,k);while(m.pub.length>30)m.pub.splice(1,1);await shareKeep(m);} // what the other side may still build on is kept
 async function shareSounds(){const m=await shareMem(),has=new Set(PHONE?m.ek:[]),a=JSON.parse(packEar()).songs,k=Object.keys(a).filter(i=>!has.has(i));if(!k.length||k.length===m.es)return null;const b=await pack(JSON.stringify({v:1,ear:Object.fromEntries(k.map(i=>[i,a[i]]))}));return{b,done:()=>{m.es=k.length;return shareKeep(m);}};}
 async function shareTake(txt){
@@ -1192,19 +1200,42 @@ async function shareTake(txt){
   if(o?.v!==1)return false;if(o.ear){m.ek=Object.keys(o.ear).map(f);const n=unpackEar(obj(o.ear));await shareKeep(m);if(n){saveEar();refresh({ear:1});}return n>0;}
   if(!(o.n>m.seen)||!plain(o.data))return false;
   const d=o.data,D=nf.size?{...d,favorites:arr(d.favorites),recent:arr(d.recent),playlists:(d.playlists||[]).map(p=>({...p,trackIds:arr(p.trackIds)})),trackInfo:obj(d.trackInfo),metadata:obj(d.metadata),last:d.last&&{...d.last,id:f(d.last.id),q:arr(d.last.q)}}:d;
-  const b=m.pub.filter(x=>x[0]<=(o.seen||0)).at(-1),A=S.data,own={settings:A.settings,eq:A.eq,sound:A.sound,files:Math.max(A.files||0,d.files||0)};Object.assign(S.data,merge3(b?JSON.parse(b[1]):{},A,D),own);
+  const own1=!SITE||!o.seen||m.ns.includes(o.seen);if(!own1)m.sig=''; // the phone last read a file of the old player: then nothing is removed here, and this page writes its own again
+  const b=own1&&m.pub.filter(x=>x[0]<=(o.seen||0)).at(-1),A=S.data,own={settings:A.settings,eq:A.eq,sound:A.sound,files:Math.max(A.files||0,d.files||0)};Object.assign(S.data,merge3(b?JSON.parse(b[1]):{},A,D),own);
   if(S.data.last&&S.data.last.w!==WIN.trim())S.data.last={...S.data.last,on:false};Brain.favs=new Set(S.data.favorites);Brain.info=S.data.trackInfo;Brain._v.clear();Brain.touch();
   const ev=o.hist?.events||[];mergeHist({...o.hist,events:nf.size?ev.map(e=>({...e,id:f(e.id)})):ev});m.ev=ev.map(evKey);m.seen=o.n;m.them=o.seen||0;await shareKeep(m);save();saveHist();refresh({data:1,hist:1});if(PHONE&&S.view.t==='phone')phoneView();return true;
 }
-async function shareMac(){ // the Mac side: the folder is there once an iPhone was connected
-  if(PHONE||shareB||!S.root||!S.dir||S.off||(document.hidden&&au.paused))return;shareB=true;
-  try{shareD=await S.root.getDirectoryHandle(SHARE);let got=0;for(const n of SFILE(YOU)){const y=await shareD.getFileHandle(n).then(h=>h.getFile()).catch(()=>null);if(y&&y.lastModified!==shareL[n]){if(await shareTake(await unpack(y)))got++;shareL[n]=y.lastModified;}}
+// This computer's own file, but written by another window, another browser or the old player file: what is new in it is taken in, and nothing is removed because of it
+async function shareBack(o){
+  if(o?.ear){if(unpackEar(o.ear)){saveEar();refresh({ear:1});}return;}if(!plain(o?.data))return;if(mergeHist(o.hist)){saveHist();refresh({hist:1});}const m=await shareMem();if(m.ns.includes(o.n))return; // listens are always taken in, so not one is lost after a crash
+  const A=S.data,own={settings:A.settings,eq:A.eq,sound:A.sound};Object.assign(S.data,merge3({},A,o.data),own);Brain.favs=new Set(S.data.favorites);Brain.info=S.data.trackInfo;Brain._v.clear();Brain.touch();
+  m.sig='';await shareKeep(m);save();refresh({data:1});
+}
+// The online page needs one folder only. What you play, like and change is kept in "_Aura Sync" inside the music folder, where the iPhone finds it too.
+// This browser holds a working copy, so Google Drive is not busy every second. A new browser starts from the copy in the folder.
+async function ownDir(h,make){
+  const box=await(await navigator.storage.getDirectory()).getDirectoryHandle('Aura data',{create:true});if(await exists(box,DATA))return box;
+  let D=null;try{D=await h.getDirectoryHandle(SHARE);}catch(e){if(e.name!=='NotFoundError')throw e;}
+  const get=async(n,z=true)=>{let f;if(!D)return null;try{f=await(await D.getFileHandle(n)).getFile();}catch(e){if(e.name==='NotFoundError')return null;throw e;}return JSON.parse(z?await unpack(f):await f.text());};
+  const[f,g]=SFILE(ME),o=await get(f),s=await get(g),st=await get(SMEM,false).catch(()=>null);
+  if(!o)return make||(D&&await exists(D,SFILE(YOU)[0]))?box:null;if(o.v!==1||!plain(o.data))throw new Error(f);
+  const pub=st?.pub?.at?.(-1)?.[0]===o.n?st.pub:[[o.n,JSON.stringify(o.data)]];
+  if(s?.ear)await writeFile(box,SOUND,JSON.stringify({version:1,songs:s.ear}));if(o.hist)await writeFile(box,HIST,JSON.stringify(o.hist));
+  await writeFile(box,SMEM,JSON.stringify({seen:o.seen||0,them:st?.them||0,sig:'',pub,ns:pub.map(x=>x[0])}));await writeFile(box,DATA,JSON.stringify(o.data));return box; // this one last: it says that everything has arrived
+}
+async function shareMac(now){ // the Mac side: with the old player file, the folder is there once an iPhone was connected
+  if(PHONE||shareB||!S.root||!S.dir||S.off||(document.hidden&&au.paused&&now!==1))return;shareB=true;
+  try{shareD=await S.root.getDirectoryHandle(SHARE,{create:SITE});let got=0;
+    if(SITE)for(const n of SFILE(ME)){const y=await shareD.getFileHandle(n).then(h=>h.getFile()).catch(()=>null);if(y&&y.lastModified!==shareL[n]){await shareBack(JSON.parse(await unpack(y)));shareL[n]=y.lastModified;}}
+    for(const n of SFILE(YOU)){const y=await shareD.getFileHandle(n).then(h=>h.getFile()).catch(()=>null);if(y&&y.lastModified!==shareL[n]){if(await shareTake(await unpack(y)))got++;shareL[n]=y.lastModified;}}
     if(got)toast('Took in what you did on the iPhone');const[f,g]=SFILE(ME),b=await shareBody();if(b){await writeFile(shareD,f,b);await shareDone();}const s=await shareSounds();if(s){await writeFile(shareD,g,s.b);await s.done();}}
   catch(e){if(e.name!=='NotFoundError')console.warn('Share',e);}finally{shareB=false;}
 }
-if(!PHONE){setInterval(shareMac,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)shareMac();});}
+if(!PHONE){setInterval(shareMac,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)shareMac();else if(SITE)shareMac(1);});}
 const bothOn=()=>PHONE?LIB.share?.got:shareM?.seen; // when the newest data of the other device came in
 
+</script>
+<script type="text/plain" id="c2">
 // ============================================================ PHONE
 // On the iPhone the songs live in Google Drive and, once saved, on the phone itself.
 // To the rest of Aura this looks like a normal folder, so every list, mood and menu works the same way.
@@ -1478,7 +1509,7 @@ async function share1(now){
   }catch(e){if(e.http===404)LIB.share={};rep('data not shared: '+e.message);if(now&&e.auth)throw e;}
 }
 const shareSoon=()=>{if(!shareT&&Dr.ready)shareT=setTimeout(()=>shareDrive(),Math.max(4000,shareAt+12e4-Date.now()));};
-setInterval(()=>{if(S.root&&!syncing&&(!document.hidden||!au.paused)&&Date.now()-shareAt>115e3)shareDrive();},2e4); // while Aura is open, both devices know the same after two minutes at most
+setInterval(()=>{if(S.root&&!syncing&&(!document.hidden||!au.paused)&&Date.now()-shareAt>(document.hidden?115e3:28e3))shareDrive();},2e4); // on the screen, Aura looks for news from the Mac about every 40 seconds; in the background every two minutes
 
 // ============================================================ PHONE SCREENS
 const TABS=[['home','home','For you'],['all','note','Songs'],['eq','eq','Equalizer'],['find','search','Search'],['phone','phone','iPhone']];
@@ -1547,7 +1578,7 @@ async function openP(first){S.root=new PDir('');S.rootName=LIB.name;S.dir=boxDir
   setTimeout(()=>Dl.check().then(()=>syncDrive('start')).catch(e=>{rep('check: '+e.message);syncDrive('start');}),first?200:1500);}
 async function bootP(){
   document.documentElement.classList.add('phone');Object.assign(ACT,ACTP);document.querySelector('.np').dataset.act='full';for(const e of qa('.sets,#setOther,#welHint'))e.remove();const q=new URLSearchParams(location.search),code=q.get('code'),st=q.get('state'),bad=q.get('error');
-  if('serviceWorker'in navigator&&isSecureContext&&!window.AURA_NOSW)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{setInterval(()=>r.update().catch(()=>{}),36e5);}).catch(e=>rep('offline helper: '+e.message));navigator.serviceWorker?.addEventListener('message',e=>{if(e.data==='new')toast('A new version of Aura is ready','',['Open it',()=>location.reload()]);});
+  if('serviceWorker'in navigator&&isSecureContext&&!window.AURA_NOSW)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{let at=Date.now();const f=()=>{at=Date.now();r.update().catch(()=>{});};setInterval(f,36e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator.onLine&&Date.now()-at>6e5)f();});}).catch(e=>rep('offline helper: '+e.message));navigator.serviceWorker?.addEventListener('message',e=>{if(e.data==='new')toast('A new version of Aura is ready','',['Open it',()=>location.reload()]);});
   [LIB,OPS,PREF,Dr.c]=await Promise.all([['lib',LIB],['ops',OPS],['pref',PREF],['google',null]].map(([k,d])=>dbGet(k).then(v=>v||d,()=>d)));
   if(code||bad){history.replaceState(null,'',HERE);const g=JSON.parse(localStorage.getItem('aura-go')||'null');if(code&&(!g||g.s!==st||!Dr.c)){welP('wait',{t:'Almost done'});$('welW').innerHTML=`Copy this code, open <b>Aura</b> from the Home Screen and paste it there.<br><input class="in" readonly value="${esc(code)}" onclick="this.select()">`;return;}if(code)return doneP(code);return welP('sign',{say:'Google sign-in was cancelled. Try again when you are ready.'});}
   if(LIB.root&&Object.keys(LIB.files).length)return openP();
@@ -1586,6 +1617,8 @@ const up=()=>{if(y0===null)return;y0=null;F.style.transition='';F.style.transfor
 // Swipe from the left edge goes back, and first closes what lies on top
 addEventListener('popstate',e=>{if(!S.root)return;if(!Full.el.classList.contains('hidden')||!$('ov').classList.contains('hidden')||!$('queue').classList.contains('hidden')){history.pushState({v:S.view},'');if(!$('ov').classList.contains('hidden'))shut();else if(!$('queue').classList.contains('hidden'))ACT.queue();else Full.close();return;}go(e.state?.v||{t:'home'},null,{y:e.state?.y||0});});
 
+</script>
+<script type="text/plain" id="c3">
 // ============================================================ PICTURES
 // Every list opens with the pictures of its own songs, and every list can be a wall of pictures.
 const gridOn=k=>S.data.settings.grid?.[k]??k==='cards';
@@ -2021,7 +2054,7 @@ async function ping(){try{const h=await Promise.race([api('/api/health'),new Pro
 // The local page tells the server which folder it saves in, so the server page always shows the same data
 let linking=false;
 async function link(n=0){
-  if(WEB||S.linked||linking||!S.dir||!S.root)return;if(!(S.srv?.version>=2)){S.linked='old';return toast('An older Aura server is running. Double-click start-aura.command again to replace it.');}
+  if(WEB||SITE||S.linked||linking||!S.dir||!S.root)return;if(!(S.srv?.version>=2)){S.linked='old';return toast('An older Aura server is running. Double-click start-aura.command again to replace it.');}
   linking=true;let r={};try{if(!stamp[DATA])await saveNow();await sync();r=await api('/api/share',{files:Object.fromEntries([DATA,HIST,SOUND].map(k=>[k,stamp[k]||0]))});
     if(r.linked){const o=r.old||{};if(mergeHist(o[HIST]))saveHist();if(plain(o[DATA])){Object.assign(S.data,merge3({},S.data,o[DATA]));Brain.favs=new Set(S.data.favorites);Brain.info=S.data.trackInfo;Brain._v.clear();save();}refresh({data:1,hist:1});toast('The server page now shows the same data as this page');}}catch{}
   linking=false;if(r.same||r.linked){S.linked=r.dir;S.apart='';}else if(r.blocked||n>4)S.apart=r.blocked||S.dir.name;else return setTimeout(()=>link(n+1),7000);
@@ -2098,7 +2131,7 @@ const sw=(id,on,h,p)=>`<div class="opt"><label for="${id}" style="margin:0;flex:
 function settingsBox(){
   if(PHONE)return go({t:'phone'});
   const n=S.tracks.length,h=n-Ear.left().length,W=Object.entries(S.data.ai.words||{});modal(`<h2>Settings</h2><div class="opt"><div><strong>Music folder</strong><span>${esc(S.rootName)}, ${pl(n,'song')}</span></div><button class="btn sm" data-act="rescan">Look again</button><button class="btn sm" id="cM">Change</button></div>
-   ${WEB?`<div class="opt"><div><strong>Your data</strong><span>${esc(S.dir?.name||'')}. The local page uses the same files.</span></div></div>`:`<div class="opt"><div><strong>Player folder</strong><span>${esc(S.dir?.name||'')}. Your playlists and history are saved here.${S.linked&&S.linked!=='old'?' The server page uses the same files.':''}</span></div><button class="btn sm" id="cD">Change</button></div>`}
+   ${WEB?`<div class="opt"><div><strong>Your data</strong><span>${esc(S.dir?.name||'')}. The local page uses the same files.</span></div></div>`:SITE?`<div class="opt"><div><strong>Player data</strong><span>In the same folder, in “${SHARE}”.${shareM?.pub?.length?` Last saved: ${when(shareM.pub.at(-1)[0])}.`:''} Google Drive brings it to your iPhone.</span></div></div>`:`<div class="opt"><div><strong>Player folder</strong><span>${esc(S.dir?.name||'')}. Your playlists and history are saved here.${S.linked&&S.linked!=='old'?' The server page uses the same files.':''}</span></div><button class="btn sm" id="cD">Change</button></div>`}
    ${bothOn()?`<div class="opt"><div><strong>iPhone</strong><span>History, statistics, favorites and playlists are the same on both. Newest from the iPhone: ${when(bothOn())}.</span></div></div>`:''}<div class="opt"><div><strong>Look</strong></div><div class="pick" style="margin:0"><button class="chip" data-th="dark" aria-pressed="${dark()}">Dark</button><button class="chip" data-th="light" aria-pressed="${!dark()}">Light</button></div></div>
    <div class="opt"><div><strong>Hearing</strong><span>${Ear.state==='missing'?'The hearing file is missing. Keep the “aura” folder next to this page.':`Aura has listened to ${num(h)} of ${pl(n,'song')}.`}</span></div>${h<n&&Ear.state!=='missing'?`<button class="btn sm" data-act="hear">${Ear.run?'Pause':h?'Continue':'Start'}</button>`:''}</div>
    <div class="opt"><div><strong>Listening history</strong><span>${pl(S.hist.events.length,'listen')} since ${day(S.hist.startedAt)}.</span></div><button class="btn sm" data-act="clear-hist">Erase</button></div>${W.length?`<div class="opt"><div><strong>Your words</strong><span>${W.slice(-6).map(([k,m])=>`“${esc(k)}” means ${MOODS[m]?.n.toLowerCase()}`).join(', ')}${W.length>6?`, and ${W.length-6} more`:''}.</span></div><button class="btn sm" data-act="forget-words">Forget</button></div>`:''}
@@ -2178,10 +2211,15 @@ const KEYS={music:'folderHandle',data:'dataFolderHandle'},CARD={music:'setMusic'
 // The local page knows where it lives, so it can say exactly which folder to choose, and notice a wrong one
 const PAGE=location.protocol==='file:'?decodeURIComponent(location.pathname).split('/').filter(Boolean):[],HOME=PAGE.slice(PAGE[0]==='Users'?2:0,-1),homeName=HOME.join(' / ');
 async function choose(w){
-  const h=await pickDir(w==='data'?{id:'aura-data-2',startIn:{Desktop:'desktop',Documents:'documents',Downloads:'downloads'}[HOME[0]]||'documents'}:{id:'aura-music',startIn:'music'});if(!h)return;
+  const h=await pickDir(w==='data'?{id:'aura-data-2',startIn:{Desktop:'desktop',Documents:'documents',Downloads:'downloads'}[HOME[0]]||'documents'}:{id:'aura-music',startIn:'music'});if(!h)return;if(SITE&&$('app').classList.contains('hidden')&&!await oneDir(h))return;
   if(w==='data'&&PAGE.length&&!await exists(h,PAGE.at(-1)).catch(()=>true)){modal(`<h2>The player is not in “${esc(h.name)}”</h2><p>Choose the folder that holds ${esc(PAGE.at(-1))}. It is <b>${esc(homeName)}</b>.</p><div class="acts"><button class="btn" id="anyF">Use “${esc(h.name)}” anyway</button><button class="btn go" id="againF">Choose again</button></div>`);$('againF').onclick=()=>{shut();choose('data');};$('anyF').onclick=()=>{shut();useDir(w,h);};return;}
-  if(w==='data'&&SITE&&!await exists(h,DATA).catch(()=>true)){modal(`<h2>No Aura data in “${esc(h.name)}”</h2><p>Choose the folder “Player” that you used until now. It holds ${DATA}. Then your history, statistics and playlists are all there.</p><div class="acts"><button class="btn" id="anyF">Start new in “${esc(h.name)}”</button><button class="btn go" id="againF">Choose again</button></div>`);$('againF').onclick=()=>{shut();choose('data');};$('anyF').onclick=()=>{shut();useDir(w,h);};return;}
   return useDir(w,h);
+}
+async function oneDir(h,make){ // the online page: your player data is inside the music folder
+  let bad=null;loading('Getting your player data',h.name);try{S.dir=await ownDir(h,make);}catch(e){console.warn('Data',e);bad=e;}finally{loaded();}if(S.dir)return true;
+  modal(bad?`<h2>Your player data could not be read</h2><p>Check that Google Drive is open on this computer and that you have internet. Then try again. Nothing was changed.</p><div class="acts"><button class="btn" id="againF">Choose another folder</button><button class="btn go" id="anyF">Try again</button></div>`
+    :`<h2>No player data in “${esc(h.name)}”</h2><p>Choose the folder <b>Music</b> in your Google Drive. Your history, statistics and playlists are inside it, in “${SHARE}”.</p><div class="acts"><button class="btn" id="anyF">Start new in “${esc(h.name)}”</button><button class="btn go" id="againF">Choose again</button></div>`);
+  $('againF').onclick=()=>{shut();choose('music');};$('anyF').onclick=async()=>{shut();if(await oneDir(h,!bad))useDir('music',h);};return false;
 }
 async function useDir(w,h){
   await dbSet(KEYS[w],h).catch(()=>{});if($('app').classList.contains('hidden'))return ready(w,h);
@@ -2191,10 +2229,10 @@ async function useDir(w,h){
   catch(e){chain=Promise.resolve();toast('Could not use that folder: '+e.message,'err');}finally{loaded();}
   render();renderNow();ping();
 }
-async function ready(w,h){if($(CARD[w]).classList.contains('done')&&(w==='music'?S.root:S.dir)===h)return;w==='music'?(S.root=h,S.rootName=h.name):S.dir=h;const c=$(CARD[w]);c.classList.add('done');c.disabled=true;c.querySelector('span').textContent=h.name;c.querySelector('em').textContent='Ready';if(w==='music'&&!S.dir&&!WEB)$('setData').disabled=false;if(S.root&&S.dir)await start();}
+async function ready(w,h){if($(CARD[w]).classList.contains('done')&&(w==='music'?S.root:S.dir)===h)return;if(SITE&&!S.dir&&!await oneDir(h,true))return;w==='music'?(S.root=h,S.rootName=h.name):S.dir=h;const c=$(CARD[w]);c.classList.add('done');c.disabled=true;c.querySelector('span').textContent=h.name;c.querySelector('em').textContent='Ready';if(w==='music'&&!S.dir&&!WEB)$('setData').disabled=false;if(S.root&&S.dir)await start();}
 function settings(){const s=S.data.settings;document.documentElement.dataset.theme=s.theme==='light'?'light':'dark';S.vol=typeof s.volume==='number'?clamp(s.volume):.8;S.shuffle=!!s.shuffle;S.repeat=['all','one'].includes(s.repeat)?s.repeat:'none';S.rate=RATES.includes(s.playbackRate)?s.playbackRate:1;setVol(S.vol,true);renderBtns();}
 let welF=null;
-async function start(){loading('Opening your library',S.rootName);try{await loadData();settings();await rescan(true);cue();vt(()=>{$('wel').classList.add('hidden');welF?.g?.getExtension('WEBGL_lose_context')?.loseContext();welF=null;$('app').classList.remove('hidden');render();renderNow();});navigator.storage?.persist?.();if(!PHONE){Ear.start().then(()=>{paintJob();Ear.fresh();});if(!SITE)ping().then(()=>{});}setTimeout(()=>Tags.run(),PHONE?9000:5000);}catch(e){console.error(e);toast('Could not open your library: '+e.message,'err');}finally{loaded();}}
+async function start(){loading('Opening your library',S.rootName);try{await loadData();settings();await rescan(true);cue();vt(()=>{$('wel').classList.add('hidden');welF?.g?.getExtension('WEBGL_lose_context')?.loseContext();welF=null;$('app').classList.remove('hidden');render();renderNow();});navigator.storage?.persist?.();if(!PHONE){Ear.start().then(()=>{paintJob();Ear.fresh();});if(SITE)setTimeout(shareMac,1200);else ping().then(()=>{});}setTimeout(()=>Tags.run(),PHONE?9000:5000);}catch(e){console.error(e);toast('Could not open your library: '+e.message,'err');}finally{loaded();}}
 setInterval(()=>{if(S.data.ai.mood&&!moodOn()){clearMood();if(S.view.t==='home')render();}else paintMood();},60000);
 (async()=>{
   setHue(hourHue(new Date().getHours()),true);requestAnimationFrame(()=>document.documentElement.classList.remove('drag'));
@@ -2202,17 +2240,18 @@ setInterval(()=>{if(S.data.ai.mood&&!moodOn()){clearMood();if(S.view.t==='home')
   if(PHONE)return bootP();
   if(!window.showDirectoryPicker){$('welHint').textContent='This browser cannot open folders. Open this file in Chrome, Edge or Brave.';$('setMusic').disabled=true;return;}
   const H={};for(const w of['music','data'])H[w]=await dbGet(KEYS[w]).catch(()=>null);const can=async(h,ask)=>{if(!h?.queryPermission)return false;try{if(await h.queryPermission({mode:'readwrite'})==='granted')return true;return!!ask&&await h.requestPermission({mode:'readwrite'})==='granted';}catch{return false;}};
-  $('setOther').onclick=()=>choose('music');if(SITE){$('setMusic').querySelector('span').textContent='The Music folder of your Google Drive on this computer. Nothing is downloaded again.';$('setData').querySelector('span').textContent='The folder “Player” that you used until now. Your history and playlists are there.';$('welHint').textContent='When Chrome asks, choose “Allow on every visit”. Then Aura opens by itself next time. Works in Chrome, Edge and Brave.';
-    if('serviceWorker'in navigator&&!window.AURA_NOSW){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>setInterval(()=>r.update().catch(()=>{}),36e5)).catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='new'&&S.dir)toast('A new version of Aura is ready','',['Open it',()=>location.reload()]);});}}
+  $('setOther').onclick=()=>choose('music');if(SITE){H.data=null;$('setData').classList.add('hidden');$('setMusic').querySelector('span').textContent='Choose the folder “Music” in your Google Drive. Your songs and your player data are both in it.';$('welHint').textContent='When Chrome asks, choose “Allow on every visit”. Then Aura opens by itself next time. Works in Chrome, Edge and Brave.';
+    if('serviceWorker'in navigator&&!window.AURA_NOSW){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{const f=()=>r.update().catch(()=>{});f();setTimeout(f,5000);setInterval(f,36e5);}).catch(()=>{});navigator.serviceWorker.addEventListener('message',async e=>{if(e.data==='new'&&S.dir&&!await caches.has('aura-'+window.AURA_SITE))toast('A new version of Aura is ready','',['Open it',()=>location.reload()]);});}}
   if(homeName)$('setData').querySelector('span').textContent=`Choose ${homeName}. Your data is kept there.`;
   if(WEB){H.data=null;const c=$('setData'),sp=c.querySelector('span'),em=c.querySelector('em');c.querySelector('strong').textContent='Your data';sp.textContent='Looking for your data';em.textContent='';$('welHint').textContent='Playlists, history and moods are the same as in the local page. Works in Chrome, Edge and Brave.';
     const look=async()=>{try{await srvDir.times();await ready('data',srvDir);}catch(e){sp.textContent=e.name==='NotFoundError'?'An older Aura server is running. Double-click start-aura.command again. It replaces the old one by itself.':e.off?'The Aura server is not running. Double-click start-aura.command to start it.':e.message;em.textContent='Waiting';c.classList.add('tell');setTimeout(look,2500);}};look();}
-  for(const w of WEB?['music']:['music','data']){const h=H[w],c=$(CARD[w]);c.onclick=async()=>{if(h&&!c.dataset.tried){c.dataset.tried=1;if(await can(h,true)){const o=w==='music'?'data':'music',oh=H[o],od=$(CARD[o]).classList.contains('done');await ready(w,h);if(!od&&oh&&await can(oh,true))await ready(o,oh);return;}c.querySelector('em').textContent='Choose';return;}choose(w);};
+  for(const w of WEB||SITE?['music']:['music','data']){const h=H[w],c=$(CARD[w]);c.onclick=async()=>{if(h&&!c.dataset.tried){c.dataset.tried=1;if(await can(h,true)){const o=w==='music'?'data':'music',oh=H[o],od=$(CARD[o]).classList.contains('done');await ready(w,h);if(!od&&oh&&await can(oh,true))await ready(o,oh);return;}c.querySelector('em').textContent='Choose';return;}choose(w);};
     if(await can(h))await ready(w,h);else if(h){c.disabled=false;c.querySelector('em').textContent='Open';c.querySelector('span').textContent=`Continue with ${h.name}`;if(w==='music')$('setOther').classList.remove('hidden');}}
 })();
 window.__aura={S,save,useDir,Brain,Ear,Map2,Full,mix,feel,second,understand,load,next,toggle,playMix,decks,get au(){return au},get L(){return L},get G(){return G},get ac(){return ac},get flt(){return flt},get lo(){return lo},get hi(){return hi},render,go,rescan,play,level,evenGain,Lib,Tags,Viz,EqP,infOf,sniff,palette,infoBox,posNow};
 if(PHONE&&window.AURA_TEST)Object.assign(window.__aura,{trash,rename,restore,syncDrive,shareDrive,Dr,Dl,Ph,forget,urls,merge3,keeper,sum:sumP,Disk,Up,Cook,sigs,files,longS,eqSig,urlFor,pref:()=>PREF,q:()=>OPS});if(!PHONE&&window.AURA_TEST)Object.assign(window.__aura,{shareMac});
 })();
 </script>
+<script>{const t=i=>{const e=document.getElementById(i),x=e.textContent;e.remove();return x;},s=document.createElement("script"),a=t("c1"),b=t("c2"),c=t("c3");s.textContent=a+(window.AURA_PHONE?b:"")+c;document.body.append(s);}</script>
 </body>
 </html>
