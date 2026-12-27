@@ -21,7 +21,8 @@ A music player for the songs in your own Google Drive. One code for the Mac and 
 | `js/look.js` | Now playing, artists, albums, genres, equalizer page |
 | `js/ui.js` | Pages, menus, buttons and the start |
 | `sw.js` | Opens Aura without internet and finds new versions |
-| `assets/` | Icons, fonts, and the small neural network that listens to songs |
+| `assets/` | Logo, fonts, and the small neural network that listens to songs |
+| `start-aura.command`, `aura-server.py` | Only for Discover: double-click `start-aura.command` on the Mac to find new songs |
 
 The files in `js/` share their names with each other. That is why the order in `index.html` matters.
 

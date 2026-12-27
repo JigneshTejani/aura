@@ -1,5 +1,2 @@
 .DS_Store
 .idea/
-# the small Discover helper stays on this Mac
-aura-server.py
-start-aura.command

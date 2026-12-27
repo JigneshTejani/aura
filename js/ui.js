@@ -94,7 +94,7 @@ function renderSide() {
       return `<button class="nav${on ? ' on' : ''}" data-go="${t}" title="${l}"${on ? ' aria-current="page"' : ''}>${ic(i)}<span>${l}</span>${c === undefined ? '' : `<b>${num(c)}</b>`}</button>`;
     };
   $('side').innerHTML =
-    `<div class="brand"><i></i><span>Aura</span></div>` +
+    `<div class="brand">${ic('aura')}<span>Aura</span></div>` +
     n('home', 'home', 'For you') +
     n('discover', 'globe', 'Discover') +
     n('insights', 'chart', 'Your listening') +

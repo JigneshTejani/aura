@@ -207,16 +207,10 @@ h2 {
   align-items: center;
   gap: 10px;
 }
-.brand i {
-  width: 19px;
-  height: 19px;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at 32% 28%,
-    oklch(0.97 0.06 calc(var(--h) + 30)),
-    oklch(0.78 0.17 var(--h)) 48%,
-    oklch(0.5 0.18 calc(var(--h) - 40))
-  );
+.brand svg {
+  width: 27px;
+  height: 27px;
+  stroke-width: 2.5;
   margin-top: -3px;
 }
 .nav {
