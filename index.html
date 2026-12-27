@@ -2,20 +2,20 @@
 <html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <title>Aura</title>
+    <title>Aura Player</title>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#000000" />
     <meta name="robots" content="noindex" />
     <meta name="referrer" content="no-referrer" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="Aura" />
+    <meta name="apple-mobile-web-app-title" content="Aura Player" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" href="assets/logo-180.png" />
     <link rel="icon" type="image/png" href="assets/logo-180.png" />
     <script>
-      // Opened as a file from the disk, Aura has no place for its data. So it goes to its address.
+      // Opened as a file from the disk, Aura Player has no place for its data. So it goes to its address.
       if (location.protocol === 'file:') location.replace('https://jigneshtejani.github.io/aura/');
 
       // One page for every device. A computer with Chrome, Edge or Brave gets the Mac player, everything else gets the iPhone player.
@@ -180,7 +180,8 @@
     <div id="wel" class="wel">
       <canvas class="field" id="welF"></canvas>
       <div class="g">
-        <h1>Aura</h1>
+        <svg class="i logo" aria-hidden="true"><use href="#i-aura" /></svg>
+        <h1>Aura<br />Player</h1>
         <p class="lead">Your songs, played by how you feel.</p>
         <div class="sets">
           <button class="set" id="setMusic">
@@ -189,7 +190,7 @@
           </button>
         </div>
         <button class="btn sm hidden" id="setOther" style="align-self: flex-start; margin-top: -14px">Use a different music folder</button>
-        <p class="hint" id="welHint">When Chrome asks, choose “Allow on every visit”. Then Aura opens by itself next time. Works in Chrome, Edge and Brave.</p>
+        <p class="hint" id="welHint">When Chrome asks, choose “Allow on every visit”. Then Aura Player opens by itself next time. Works in Chrome, Edge and Brave.</p>
       </div>
     </div>
 
@@ -261,7 +262,7 @@
     <div id="ov" class="ov hidden"><div class="md" id="md" role="dialog" aria-modal="true"></div></div>
     <div id="load" class="load hidden">
       <div>
-        <i></i>
+        <svg class="i logo" aria-hidden="true"><use href="#i-aura" /></svg>
         <h2 id="loadT"></h2>
         <div class="ts" id="loadS"></div>
       </div>

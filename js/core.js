@@ -1,7 +1,7 @@
 'use strict';
 // ============================================================ STATE
-// PHONE is set in index.html: true on an iPhone, false on a computer. It decides how Aura works.
-// SLIM decides how Aura looks: one column with tabs at the bottom. Always on an iPhone, and on a computer while the window is narrow.
+// PHONE is set in index.html: true on an iPhone, false on a computer. It decides how Aura Player works.
+// SLIM decides how Aura Player looks: one column with tabs at the bottom. Always on an iPhone, and on a computer while the window is narrow.
 const NARROW = matchMedia('(max-width: 699px)');
 let SLIM = PHONE || NARROW.matches;
 const $ = id => document.getElementById(id),
@@ -211,7 +211,7 @@ async function put(name, body) {
 }
 const store = async (name, make) => put(name, await make());
 const lost = (e, w) => toast(`Could not save ${w}: ${e.message}`, 'err');
-// The same file may be changed by a second Aura window. Then both sets of changes are kept.
+// The same file may be changed by a second Aura Player window. Then both sets of changes are kept.
 async function theirs(name) {
   try {
     const f = await (await S.dir.getFileHandle(name)).getFile();
@@ -395,7 +395,7 @@ function saveEarNow() {
         return packEar();
       });
     } catch (e) {
-      lost(e, 'what Aura heard');
+      lost(e, 'what Aura Player heard');
     }
   }));
 }
@@ -1108,7 +1108,7 @@ const Ear = {
       await saveEarNow();
       index();
       render();
-      toast(`Aura has listened to ${pl(job.i, 'song')}`);
+      toast(`Aura Player has listened to ${pl(job.i, 'song')}`);
     } else {
       saveEarNow();
       index();
@@ -1216,7 +1216,7 @@ function recoverListen() {
     }
   } catch {}
 }
-// Two skips in a row inside an Aura list: songs like those go to the back
+// Two skips in a row inside an Aura Player list: songs like those go to the back
 let skips = [];
 function adapt(e) {
   if (e.o !== 'skip') {
@@ -1544,7 +1544,7 @@ function feel(text) {
 }
 function playMix(key, start) {
   const m = mix(key);
-  if (!m.ids.length) return toast('No songs fit this yet. Let Aura listen to your library, or set moods from a song’s menu.');
+  if (!m.ids.length) return toast('No songs fit this yet. Let Aura Player listen to your library, or set moods from a song’s menu.');
   S.src = 'mix:' + key;
   if (key.startsWith('mood:') && mood() !== key.slice(5)) setMood(key.slice(5));
   Map2.path = key === 'lift' || key === 'now' || /^(mood|spot)/.test(key) ? m.ids.slice(0, key === 'lift' ? 24 : 8) : null;

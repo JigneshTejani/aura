@@ -1,4 +1,4 @@
-# Aura
+# Aura Player
 
 A music player for the songs in your own Google Drive. One code for the Mac and the iPhone.
 
@@ -11,7 +11,7 @@ A music player for the songs in your own Google Drive. One code for the Mac and 
 | File | What it does |
 |---|---|
 | `index.html` | The one page for every device |
-| `css/player.css` | How Aura looks |
+| `css/player.css` | How Aura Player looks |
 | `css/phone.css` | What looks different on the iPhone |
 | `js/brain.js` | Moods, taste, mixes and suggestions |
 | `js/map.js` | Draws the map of moods |
@@ -20,7 +20,7 @@ A music player for the songs in your own Google Drive. One code for the Mac and 
 | `js/phone.js` | Only for the iPhone: Google Drive, saved songs, lock screen |
 | `js/look.js` | Now playing, artists, albums, genres, equalizer page |
 | `js/ui.js` | Pages, menus, buttons and the start |
-| `sw.js` | Opens Aura without internet and finds new versions |
+| `sw.js` | Opens Aura Player without internet and finds new versions |
 | `assets/` | Logo, fonts, and the small neural network that listens to songs |
 | `start-aura.command`, `aura-server.py` | Only for Discover: double-click `start-aura.command` on the Mac to find new songs |
 

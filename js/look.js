@@ -170,7 +170,7 @@ function groups(k) {
   if (rest)
     V.insertAdjacentHTML(
       'beforeend',
-      `<div class="learn"><div><h2>${pl(rest, 'song')} not read yet</h2><p>Album names are inside the song files. Aura opens each song once. Songs that are only in Google Drive are downloaded for that.</p></div><button class="btn" data-act="read-albums">Read them</button></div>`,
+      `<div class="learn"><div><h2>${pl(rest, 'song')} not read yet</h2><p>Album names are inside the song files. Aura Player opens each song once. Songs that are only in Google Drive are downloaded for that.</p></div><button class="btn" data-act="read-albums">Read them</button></div>`,
     );
   if (!l.length)
     return rest
@@ -181,7 +181,7 @@ function groups(k) {
             ? empty(
                 'No album names yet',
                 left
-                  ? 'Aura is reading them from your songs. This takes a while the first time.'
+                  ? 'Aura Player is reading them from your songs. This takes a while the first time.'
                   : 'The names come from inside your song files. Songs without an album name are not listed here.',
               )
             : empty(`No ${w} names yet`, 'They come from the names of your songs.'),
@@ -217,7 +217,7 @@ function groupView(t) {
   });
 }
 // Album names are inside the song files. They are read once, one song after the other, when nothing else is going on.
-// On the Mac, songs Aura has never opened may exist only in Google Drive. Those are not opened by themselves, only when you ask for it.
+// On the Mac, songs Aura Player has never opened may exist only in Google Drive. Those are not opened by themselves, only when you ask for it.
 const Tags = {
   on: false,
   left: 0,
@@ -426,7 +426,7 @@ async function infoBox(id) {
     fin = ev.filter(q => q.o === 'complete').length;
   const row = (a, b) => (b ? `<dt>${a}</dt><dd>${esc(b)}</dd>` : ''),
     draw = () =>
-      `<div class="ih">${artHtml(t)}<div class="nw"><h2>${esc(t.title)}</h2><p>${esc(t.artist || 'No artist name')}</p></div></div><dl class="kv">${row('Quality', [r.t, r.k && `${r.k} kbps${r.vbr ? ' on average' : ''}`].filter(Boolean).join(', '))}${row('Sampling', r.hz && [`${+(r.hz / 1000).toFixed(2)} kHz`, r.bit && r.bit + ' bit', r.ch === 1 ? 'mono' : r.ch === 2 ? 'stereo' : r.ch && r.ch + ' channels'].filter(Boolean).join(', '))}${row('Size', r.n && MBS(r.n))}${row('Length', (t.dur || r.d) && fmt(t.dur || r.d))}${row('Album', x.al && x.al + (x.y ? `, ${x.y}` : ''))}${row('Genre', Brain.genre(t))}${row('Folder', flabel(t.folder))}${row('File', t.name)}${row('What Aura hears', [...h, e.b && `${e.b} beats a minute`, e.v && `${KEYN[e.k >> 1]} ${e.k & 1 ? 'major' : 'minor'}`].filter(Boolean).join(', '))}${row('Why now', id === S.cur && w)}${row('You played it', ev.length ? `${pl(ev.length, 'time')}, ${fin} to the end` : 'Not yet')}</dl><div class="acts"><button class="btn go" data-close>Done</button></div>`;
+      `<div class="ih">${artHtml(t)}<div class="nw"><h2>${esc(t.title)}</h2><p>${esc(t.artist || 'No artist name')}</p></div></div><dl class="kv">${row('Quality', [r.t, r.k && `${r.k} kbps${r.vbr ? ' on average' : ''}`].filter(Boolean).join(', '))}${row('Sampling', r.hz && [`${+(r.hz / 1000).toFixed(2)} kHz`, r.bit && r.bit + ' bit', r.ch === 1 ? 'mono' : r.ch === 2 ? 'stereo' : r.ch && r.ch + ' channels'].filter(Boolean).join(', '))}${row('Size', r.n && MBS(r.n))}${row('Length', (t.dur || r.d) && fmt(t.dur || r.d))}${row('Album', x.al && x.al + (x.y ? `, ${x.y}` : ''))}${row('Genre', Brain.genre(t))}${row('Folder', flabel(t.folder))}${row('File', t.name)}${row('What Aura Player hears', [...h, e.b && `${e.b} beats a minute`, e.v && `${KEYN[e.k >> 1]} ${e.k & 1 ? 'major' : 'minor'}`].filter(Boolean).join(', '))}${row('Why now', id === S.cur && w)}${row('You played it', ev.length ? `${pl(ev.length, 'time')}, ${fin} to the end` : 'Not yet')}</dl><div class="acts"><button class="btn go" data-close>Done</button></div>`;
   modal(draw(), false);
   watchArt($('md'));
   const me = $('md').querySelector('.ih');

@@ -1,6 +1,6 @@
 {
-  "name": "Aura",
-  "short_name": "Aura",
+  "name": "Aura Player",
+  "short_name": "Aura Player",
   "description": "Your songs, played by how you feel",
   "start_url": "./",
   "scope": "./",

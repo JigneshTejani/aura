@@ -2,7 +2,7 @@
 // ============================================================ MAC AND IPHONE
 // Songs and player data are in one Google Drive folder. Each device writes only its own files in "_Aura Sync" inside that folder, and takes in
 // the files of the other device. Google Drive carries them.
-// Two parts, both compressed: what changes often (lists, history), and what rarely changes (what Aura heard).
+// Two parts, both compressed: what changes often (lists, history), and what rarely changes (what Aura Player heard).
 const SHARE = '_Aura Sync',
   ME = PHONE ? 'iphone' : 'mac',
   YOU = PHONE ? 'mac' : 'iphone',
@@ -19,7 +19,7 @@ let shareM = null,
 const shareL = {};
 // What was sent and what came in. The Mac keeps these notes next to its working copy, because they belong together.
 async function shareMem() {
-  if (PHONE) return (shareM ||= { seen: 0, them: 0, sig: '', pub: [], ...(await dbGet('share').catch(() => null)) });
+  if (PHONE) return (shareM ||= { seen: 0, them: 0, sig: '', pub: [], ns: [], ...(await dbGet('share').catch(() => null)) });
   let o = null;
   try {
     o = JSON.parse(await (await (await S.dir.getFileHandle(SMEM)).getFile()).text());
@@ -132,8 +132,9 @@ async function shareTake(txt) {
   if (PHONE && S.view.t === 'phone') phoneView();
   return true;
 }
-// This computer's own file, but written by another window or another browser: what is new in it is taken in, and nothing is removed because of it
-async function shareBack(o) {
+// The file of this very device, but written by another window or another browser: what is new in it is taken in, and nothing is removed because of it.
+// With "again", Aura Player was deleted and added again on the iPhone: then it also gets its own look and equalizer back.
+async function shareBack(o, again) {
   if (o?.ear) {
     if (unpackEar(o.ear)) {
       saveEar();
@@ -149,8 +150,9 @@ async function shareBack(o) {
   const m = await shareMem();
   if (m.ns.includes(o.n)) return; // listens are always taken in, so not one is lost after a crash
   const A = S.data,
-    own = { settings: A.settings, eq: A.eq, sound: A.sound };
-  Object.assign(S.data, merge3({}, A, o.data), own);
+    B = again ? { ...A, ...o.data } : A;
+  Object.assign(S.data, merge3({}, A, o.data), { settings: B.settings, eq: B.eq, sound: B.sound });
+  if (again) settings();
   Brain.favs = new Set(S.data.favorites);
   Brain.info = S.data.trackInfo;
   Brain._v.clear();

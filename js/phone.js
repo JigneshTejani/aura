@@ -1,7 +1,7 @@
 'use strict';
 // ============================================================ PHONE
 // On the iPhone the songs live in Google Drive and, once saved, on the phone itself.
-// To the rest of Aura this looks like a normal folder, so every list, mood and menu works the same way.
+// To the rest of Aura Player this looks like a normal folder, so every list, mood and menu works the same way.
 const sleepMs = ms => new Promise(r => setTimeout(r, ms)),
   upOf = p => (p.includes('/') ? p.slice(0, p.lastIndexOf('/')) : ''),
   baseOf = p => p.slice(p.lastIndexOf('/') + 1),
@@ -159,7 +159,7 @@ class PDir {
     libSave();
   }
 }
-// Aura's own three files (playlists, history, what it heard) are kept inside the app
+// Aura Player's own three files (playlists, history, what it heard) are kept inside the app
 const boxDir = {
   name: 'this iPhone',
   async getFileHandle(n, o) {
@@ -310,7 +310,7 @@ const Dr = {
     if (!g || !this.c) throw new Error('Start the sign-in again');
     const j = await this.ask({ grant_type: 'authorization_code', code, code_verifier: g.v, redirect_uri: HERE });
     if (!j.refresh_token) throw new Error('Google did not give lasting access. Try again.');
-    if (j.scope && !/auth\/drive(\s|$)/.test(j.scope)) throw new Error('Allow Aura to see your Drive files, then it works.');
+    if (j.scope && !/auth\/drive(\s|$)/.test(j.scope)) throw new Error('Allow Aura Player to see your Drive files, then it works.');
     this.c.rt = j.refresh_token;
     localStorage.removeItem('aura-go');
     await dbSet('google', this.c);
@@ -864,7 +864,7 @@ async function forget(ids) {
 }
 
 // ---------------- Playing. iOS keeps exactly one thing alive on a locked screen: a plain audio element that never ends.
-// So every song is set to loop, and Aura changes to the next one just before the end, or right after the jump back to the start.
+// So every song is set to loop, and Aura Player changes to the next one just before the end, or right after the jump back to the start.
 const urls = new Map();
 let lastT = 0,
   mineT = 0,
@@ -897,7 +897,7 @@ const quietUrl = (sec = 1) =>
       { type: 'audio/wav' },
     ),
   ));
-// While you are paused, iOS freezes the page after about half a minute, and Play on the lock screen does nothing. A second, silent sound keeps Aura awake for a while.
+// While you are paused, iOS freezes the page after about half a minute, and Play on the lock screen does nothing. A second, silent sound keeps Aura Player awake for a while.
 // The lock screen shows Play or Pause for ONE sound. iOS prefers the bigger element, then the one that was touched last. So the song player is
 // an invisible big box (phone.css), the song is touched once more after every touch of the silent one, and the silent one is muted when it is
 // not needed and long enough not to start again. Otherwise the lock screen says "paused" while a song is running, or the other way round.
@@ -940,7 +940,7 @@ const holdOn = () => {
   clearTimeout(keepT);
   keepT = setTimeout(holdOff, 9e5);
 };
-// The equalizer. iOS stops live sound effects as soon as the screen is locked, so Aura puts your sound into each song before it plays:
+// The equalizer. iOS stops live sound effects as soon as the screen is locked, so Aura Player puts your sound into each song before it plays:
 // decode, run it through the same filters as on the Mac, 30 seconds at a time, and keep the result as a file until the song is over.
 const eqSig = () => {
     const e = S.data.eq;
@@ -1474,11 +1474,14 @@ async function share1(now) {
       libSave();
     }
     const l = await Dr.find(`'${s.dir}' in parents`, 'id,name,md5Checksum,modifiedTime'),
-      sum = (s.sums ||= {});
+      sum = (s.sums ||= {}),
+      get = async y => unpack(await (await Dr.call(`/drive/v3/files/${y.id}?alt=media`)).arrayBuffer());
+    if (!(await shareMem()).pub.length)
+      for (const y of l.filter(f => SFILE(ME).includes(f.name))) await shareBack(JSON.parse(await get(y)), true); // this app is new here, but there is data of an older one
     for (const n of SFILE(YOU)) {
       const y = l.find(f => f.name === n);
       if (!y || y.md5Checksum === sum[n]) continue;
-      if (await shareTake(await unpack(await (await Dr.call(`/drive/v3/files/${y.id}?alt=media`)).arrayBuffer()))) rep('took in ' + n);
+      if (await shareTake(await get(y))) rep('took in ' + n);
       sum[n] = y.md5Checksum;
       if (!n.includes('sounds')) s.got = Date.parse(y.modifiedTime) || Date.now();
       libSave();
@@ -1551,7 +1554,14 @@ const LIBV = [
   'dup',
   'trash',
 ];
-const tabOf = v => (LIBV.includes(v.t) ? 'all' : v.t === 'mix' || (PHONE && v.t === 'insights') ? 'home' : ['insights', 'discover'].includes(v.t) ? 'more' : v.t);
+const tabOf = v =>
+  LIBV.includes(v.t)
+    ? 'all'
+    : v.t === 'mix' || (PHONE && v.t === 'insights')
+      ? 'home'
+      : ['insights', 'discover'].includes(v.t)
+        ? 'more'
+        : v.t;
 function tabsP() {
   const on = tabOf(S.view);
   $('side').innerHTML = TABS.map(
@@ -1701,11 +1711,11 @@ function saveP() {
     : !k
       ? `Songs you play are saved by themselves. Save more to play them without internet.`
       : !a.w
-        ? 'Aura keeps them on this iPhone.'
+        ? 'Aura Player keeps them on this iPhone.'
         : !left
           ? 'They play without internet.'
           : run
-            ? `${here}, ${GB(a.wsb)} of ${GB(a.wb)}${eta ? `. About ${eta < 90 ? 'a minute' : dur(eta)} left` : ''}. Keep Aura open, or play music while it downloads.`
+            ? `${here}, ${GB(a.wsb)} of ${GB(a.wb)}${eta ? `. About ${eta < 90 ? 'a minute' : dur(eta)} left` : ''}. Keep Aura Player open, or play music while it downloads.`
             : PREF.paused
               ? `${here}. Paused, ${GB(a.wb - a.wsb)} left.`
               : !navigator.onLine
@@ -1743,7 +1753,7 @@ function addP() {
     d = opsRun ? [] : PREF.sent || [],
     more = (l, k) => (l.length > k ? `<li><span>and ${num(l.length - k)} more</span></li>` : '');
   w.sort((a, b) => (b[0] === Up.now) - (a[0] === Up.now));
-  return `<div><h2>${n ? `${pl(n, 'song')} left to send to Drive` : 'Add songs'}</h2><p>${n ? `${n === 1 ? 'It goes' : 'They go'} to “${INBOX}” in your Google Drive. Keep Aura open until this is done.` : `Pick songs or a whole folder from this iPhone. They go to “${INBOX}” in your Google Drive, so your Mac gets them by itself. Choose the same folder again any time, Aura takes only the new songs.`}</p></div>
+  return `<div><h2>${n ? `${pl(n, 'song')} left to send to Drive` : 'Add songs'}</h2><p>${n ? `${n === 1 ? 'It goes' : 'They go'} to “${INBOX}” in your Google Drive. Keep Aura Player open until this is done.` : `Pick songs or a whole folder from this iPhone. They go to “${INBOX}” in your Google Drive, so your Mac gets them by itself. Choose the same folder again any time, Aura Player takes only the new songs.`}</p></div>
    ${
      n
        ? `<ul class="wait">${w
@@ -1768,7 +1778,7 @@ function addP() {
 }
 function driveP() {
   const s = LIB.share?.got;
-  return `<div><strong>Google Drive</strong><span>${!Dr.ready ? 'Sign in again to get new songs. Saved songs keep playing.' : Ph.err ? esc(Ph.err) : Ph.busy ? esc(Ph.busy) : !navigator.onLine ? 'No internet right now. Saved songs still play.' : LIB.at ? `${esc(LIB.name)}, checked ${when(LIB.at)}.` : 'Not checked yet.'}${s && Dr.ready ? ` Listening data from your Mac: ${when(s)}.` : ''}</span></div>${Dr.ready ? `<button class="btn sm" data-act="ph-sync" ${Ph.busy ? 'disabled' : ''}>Sync now</button>` : '<button class="btn sm go" data-act="ph-in">Sign in</button>'}${Ph.odd ? `<p class="odd">Drive shows ${pl(Ph.odd, 'song')} less than before. Aura kept them here. <button class="btn sm" data-act="ph-trust">Remove them here too</button></p>` : ''}`;
+  return `<div><strong>Google Drive</strong><span>${!Dr.ready ? 'Sign in again to get new songs. Saved songs keep playing.' : Ph.err ? esc(Ph.err) : Ph.busy ? esc(Ph.busy) : !navigator.onLine ? 'No internet right now. Saved songs still play.' : LIB.at ? `${esc(LIB.name)}, checked ${when(LIB.at)}.` : 'Not checked yet.'}${s && Dr.ready ? ` Listening data from your Mac: ${when(s)}.` : ''}</span></div>${Dr.ready ? `<button class="btn sm" data-act="ph-sync" ${Ph.busy ? 'disabled' : ''}>Sync now</button>` : '<button class="btn sm go" data-act="ph-in">Sign in</button>'}${Ph.odd ? `<p class="odd">Drive shows ${pl(Ph.odd, 'song')} less than before. Aura Player kept them here. <button class="btn sm" data-act="ph-trust">Remove them here too</button></p>` : ''}`;
 }
 function phoneView() {
   $('view').innerHTML =
@@ -1836,7 +1846,7 @@ async function reportP() {
   const e = await navigator.storage?.estimate?.().catch(() => null),
     a = sumP(),
     t = [
-      `Aura iPhone ${(await caches.keys().catch(() => [])).join()} ${new Date().toISOString()}`,
+      `Aura Player iPhone ${(await caches.keys().catch(() => [])).join()} ${new Date().toISOString()}`,
       navigator.userAgent,
       `home app ${HOMEAPP}, online ${navigator.onLine}, signed in ${Dr.ready}, songs ${a.n}, saved ${a.s} (${GB(a.sb)}), keep ${JSON.stringify(PREF)}, waiting ${OPS.length}`,
       e ? `storage ${GB(e.usage)} of ${GB(e.quota)}` : '',
@@ -1865,7 +1875,7 @@ function welP(step, o = {}) {
     };
   if (step === 'home')
     return card(
-      `<h2>Put Aura on your Home Screen</h2><ol><li>Tap <b>Share</b> (it can be inside the <b>•••</b> button).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Close Safari and open <b>Aura</b> from the Home Screen.</li></ol><p>Only then iPhone keeps your saved songs.</p>`,
+      `<h2>Put Aura Player on your Home Screen</h2><ol><li>Tap <b>Share</b> (it can be inside the <b>•••</b> button).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Close Safari and open <b>Aura Player</b> from the Home Screen.</li></ol><p>Only then iPhone keeps your saved songs.</p>`,
     );
   if (step === 'key') {
     const d = card(
@@ -1903,7 +1913,7 @@ function welP(step, o = {}) {
   }
   if (step === 'sign') {
     card(
-      `<h2>Sign in to Google</h2><p>${esc(o.say || 'Choose the Google account that has your Music folder, then allow access to Drive.')}</p><div class="acts"><button class="btn go" id="sgB">Open Google sign-in</button><button class="btn" id="sgK">Change key</button></div><details><summary>It did not come back to Aura</summary><p>If Google finished in another window, copy the code shown there and paste it here.</p><input class="in" id="sgC" placeholder="Paste the code" autocapitalize="off" autocorrect="off" spellcheck="false"></details>`,
+      `<h2>Sign in to Google</h2><p>${esc(o.say || 'Choose the Google account that has your Music folder, then allow access to Drive.')}</p><div class="acts"><button class="btn go" id="sgB">Open Google sign-in</button><button class="btn" id="sgK">Change key</button></div><details><summary>It did not come back to Aura Player</summary><p>If Google finished in another window, copy the code shown there and paste it here.</p><input class="in" id="sgC" placeholder="Paste the code" autocapitalize="off" autocorrect="off" spellcheck="false"></details>`,
     );
     $('sgB').onclick = () => Dr.begin();
     $('sgK').onclick = () => welP('key');
@@ -2019,7 +2029,7 @@ async function bootP() {
     if (code && (!g || g.s !== st || !Dr.c)) {
       welP('wait', { t: 'Almost done' });
       $('welW').innerHTML =
-        `Copy this code, open <b>Aura</b> from the Home Screen and paste it there.<br><input class="in" readonly value="${esc(code)}" onclick="this.select()">`;
+        `Copy this code, open <b>Aura Player</b> from the Home Screen and paste it there.<br><input class="in" readonly value="${esc(code)}" onclick="this.select()">`;
       return;
     }
     if (code) return doneP(code);
@@ -2061,7 +2071,9 @@ const ACTP = {
   },
   'ph-sync': () => syncDrive('you'),
   'ph-in': () =>
-    Dr.c?.id && Dr.c.secret ? Dr.begin() : toast('The Google key is missing. Remove Aura from the Home Screen and add it again.', 'err'),
+    Dr.c?.id && Dr.c.secret
+      ? Dr.begin()
+      : toast('The Google key is missing. Remove Aura Player from the Home Screen and add it again.', 'err'),
   'ph-trust': () => {
     Ph.trust = true;
     syncDrive('you');
@@ -2197,7 +2209,7 @@ function listenP() {
     p.inert = true;
     p.setAttribute('aria-hidden', 'true');
   }
-  // on the screen, Aura looks for news from the Mac about every 40 seconds; in the background every two minutes
+  // on the screen, Aura Player looks for news from the Mac about every 40 seconds; in the background every two minutes
   setInterval(() => {
     if (S.root && !syncing && (!document.hidden || !au.paused) && Date.now() - shareAt > (document.hidden ? 115e3 : 28e3)) shareDrive();
   }, 2e4);

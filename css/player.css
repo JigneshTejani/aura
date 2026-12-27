@@ -197,7 +197,8 @@ h2 {
   gap: 1px;
 }
 .brand {
-  font-size: 29px;
+  font-size: 22px;
+  white-space: nowrap;
   font-weight: 800;
   font-stretch: 125%;
   letter-spacing: -0.03em;
@@ -1661,11 +1662,18 @@ td:first-child {
   gap: 30px;
   max-width: 1240px;
 }
+.wel .logo {
+  width: clamp(56px, 6vw, 84px);
+  height: clamp(56px, 6vw, 84px);
+}
+.hero .name {
+  display: none; /* only with the tabs at the bottom, see phone.css */
+}
 .wel h1 {
-  font-size: clamp(90px, 20vw, 300px);
+  font-size: clamp(76px, 13vw, 190px);
   font-weight: 800;
   letter-spacing: -0.045em;
-  line-height: 0.74;
+  line-height: 0.82;
   margin-left: -0.05em;
   padding-top: 0.1em;
 }
@@ -1916,19 +1924,10 @@ td:first-child {
   place-items: center;
   text-align: center;
 }
-.load i {
-  display: block;
+.load .logo {
   width: 74px;
   height: 74px;
-  border-radius: 50%;
   margin: 0 auto 18px;
-  background: radial-gradient(
-    circle at 34% 28%,
-    oklch(0.98 0.05 calc(var(--h) + 35)),
-    oklch(0.82 0.16 var(--h)) 42%,
-    oklch(0.56 0.2 calc(var(--h) - 38))
-  );
-  box-shadow: 0 0 50px 8px oklch(0.8 0.17 var(--h) / 0.4);
   animation: br 1.7s ease-in-out infinite;
 }
 @keyframes br {

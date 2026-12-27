@@ -299,13 +299,15 @@ body:not(.has) .pb,
   margin: calc(-10px - var(--st)) -12px 0;
   padding-bottom: 20px;
 }
-.hero::before {
-  content: 'Aura';
+.hero .name {
   position: absolute;
-  left: 22px;
+  left: 20px;
   top: calc(var(--st) + 8px);
   z-index: 3;
-  font-size: 27px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 24px;
   font-weight: 800;
   font-stretch: 125%;
   letter-spacing: -0.03em;
@@ -1049,8 +1051,18 @@ ul.grid .row .ts .md0 {
   padding: calc(var(--st) + 20px) 12px calc(var(--sb) + 18px);
   gap: 18px;
 }
+.hero .name svg {
+  width: 27px;
+  height: 27px;
+  margin-top: -2px;
+}
+.wel .logo {
+  width: 58px;
+  height: 58px;
+  margin-left: 10px;
+}
 .wel h1 {
-  font-size: 112px;
+  font-size: 84px;
   font-stretch: 125%;
   padding-left: 8px;
 }
@@ -1122,13 +1134,13 @@ ul.grid .row .ts .md0 {
   margin-top: 14px;
   color: var(--dim);
 }
-[data-theme='light'] .hero::before,
+[data-theme='light'] .hero .name,
 [data-theme='light'] .view::before {
   text-shadow: none;
 }
 @media (max-height: 760px) {
   .wel h1 {
-    font-size: 88px;
+    font-size: 62px;
   }
   .full .pp {
     width: 84px;

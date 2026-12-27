@@ -94,7 +94,7 @@ function renderSide() {
       return `<button class="nav${on ? ' on' : ''}" data-go="${t}" title="${l}"${on ? ' aria-current="page"' : ''}>${ic(i)}<span>${l}</span>${c === undefined ? '' : `<b>${num(c)}</b>`}</button>`;
     };
   $('side').innerHTML =
-    `<div class="brand">${ic('aura')}<span>Aura</span></div>` +
+    `<div class="brand">${ic('aura')}<span>Aura Player</span></div>` +
     n('home', 'home', 'For you') +
     n('discover', 'globe', 'Discover') +
     n('insights', 'chart', 'Your listening') +
@@ -285,7 +285,7 @@ function render0() {
     return listView('All songs', `${pl(a.length, 'song')} from ${pl(S.folders.size, 'folder')}, in one list`, a, { sort: 1 });
   if (v.t === 'fav')
     return listView('Favorites', pl(a.length, 'song'), a, {
-      none: ['No favorites yet', 'Press the heart on a song. Aura then suggests more like it.'],
+      none: ['No favorites yet', 'Press the heart on a song. Aura Player then suggests more like it.'],
     });
   if (v.t === 'recent')
     return listView('Recently played', pl(a.length, 'song'), a, {
@@ -308,7 +308,7 @@ function render0() {
       cov: v.v,
       none: [
         'No songs fit yet',
-        'Let Aura listen to your library from the For you page, or open a song’s menu and choose Set mood and genre.',
+        'Let Aura Player listen to your library from the For you page, or open a song’s menu and choose Set mood and genre.',
       ],
       tools: ['mix-again', 'mix-save'],
     });
@@ -350,7 +350,9 @@ function saidLine() {
   if (s.none || s.fix)
     return (
       teach(
-        s.fix ? `What should Aura play when you say “${esc(s.text)}”?` : `“${esc(s.text)}” is new to Aura. What should it play for that?`,
+        s.fix
+          ? `What should Aura Player play when you say “${esc(s.text)}”?`
+          : `“${esc(s.text)}” is new to Aura Player. What should it play for that?`,
       ) + (S.srv?.claude ? '<button class="btn sm" data-act="dj-claude">Let Claude choose</button>' : '')
     );
   if (s.key === 'lift')
@@ -466,9 +468,9 @@ function buildHero() {
   hero = document.createElement('section');
   hero.className = 'hero';
   hero.id = 'hero';
-  hero.innerHTML = `<canvas class="field" aria-hidden="true"></canvas><canvas class="dots" aria-hidden="true"></canvas><div class="hit"></div>${MK.map(k => `<button class="lab" data-mood-set="${k}" aria-pressed="false">${MOODS[k].n}</button>`).join('')}
+  hero.innerHTML = `<div class="name">${ic('aura')}Aura Player</div><canvas class="field" aria-hidden="true"></canvas><canvas class="dots" aria-hidden="true"></canvas><div class="hit"></div>${MK.map(k => `<button class="lab" data-mood-set="${k}" aria-pressed="false">${MOODS[k].n}</button>`).join('')}
     <button class="orb" aria-label="Your aura. Press to play for this mood. Use arrow keys to move it."><svg class="i f"><use href="#i-play"/></svg></button>
-    <div class="say"><h1>How are you feeling?</h1><form class="ask" id="ask"><input id="askI" placeholder="I am not happy right now" aria-label="Tell Aura how you feel" autocomplete="off" maxlength="200">${SR ? `<button type="button" class="mic" data-act="voice" aria-label="Say it" title="Say it">${ic('mic')}</button>` : ''}<button aria-label="Play for me" title="Play for me">${ic('go')}</button></form><div class="said" id="said"></div></div><div class="spot" id="spot"></div>`;
+    <div class="say"><h1>How are you feeling?</h1><form class="ask" id="ask"><input id="askI" placeholder="I am not happy right now" aria-label="Tell Aura Player how you feel" autocomplete="off" maxlength="200">${SR ? `<button type="button" class="mic" data-act="voice" aria-label="Say it" title="Say it">${ic('mic')}</button>` : ''}<button aria-label="Play for me" title="Play for me">${ic('go')}</button></form><div class="said" id="said"></div></div><div class="spot" id="spot"></div>`;
   Map2.onSong = id => {
     const l = mix('like:' + id).ids;
     S.src = 'mix:like:' + id;
@@ -527,7 +529,7 @@ const footLine = () => {
   const ev = Brain.events.length,
     left = Ear.left().length,
     done = Ear.pool().length - left;
-  return `${ev < 30 ? `<strong>Still getting to know you.</strong> ${pl(ev, 'listen')} recorded so far. Suggestions become personal after about 30.` : `<strong>${pl(ev, 'listen')} recorded</strong> since ${day(S.hist.startedAt)}.`}${left || !done ? '' : ` Aura has listened to all ${pl(done, 'song')}.`}`;
+  return `${ev < 30 ? `<strong>Still getting to know you.</strong> ${pl(ev, 'listen')} recorded so far. Suggestions become personal after about 30.` : `<strong>${pl(ev, 'listen')} recorded</strong> since ${day(S.hist.startedAt)}.`}${left || !done ? '' : ` Aura Player has listened to all ${pl(done, 'song')}.`}`;
 };
 function homeLists() {
   const E = $('lists');
@@ -576,7 +578,7 @@ function paintJob() {
     ? `Listening to your songs, ${num(Math.min(n, done + 1))} of ${num(n)}`
     : done
       ? `${pl(left, 'song')} left to hear`
-      : 'Let Aura hear your songs';
+      : 'Let Aura Player hear your songs';
   let eta = '';
   if (j && j.i > 3) {
     const s = (((Date.now() - j.t0) / j.i) * (j.n - j.i)) / 1000;
@@ -652,7 +654,7 @@ function neverView() {
     n = S.sel.size;
   listView(
     'Never played',
-    `${pl(a.length, 'song')} you have not heard here. Aura started counting on ${day(S.hist.startedAt)}, so songs you only played before that are listed too.`,
+    `${pl(a.length, 'song')} you have not heard here. Aura Player started counting on ${day(S.hist.startedAt)}, so songs you only played before that are listed too.`,
     a,
     {
       check: 1,
@@ -886,7 +888,7 @@ function insights() {
   if (!E.length) {
     V.innerHTML =
       headP('Your listening') +
-      empty('Nothing recorded yet', 'Play a song. Aura notes when you play, finish, skip and repeat, and shows it here.');
+      empty('Nothing recorded yet', 'Play a song. Aura Player notes when you play, finish, skip and repeat, and shows it here.');
     return;
   }
   const T = e => S.map.get(e.id),
@@ -952,7 +954,7 @@ function insights() {
     ch = second(),
     say = { complete: 'Finished', skip: 'Skipped', partial: 'Part played', bounce: 'Passed' };
   V.innerHTML = `${headP('Your listening', bothOn() ? `Your Mac and your iPhone together. Newest from the ${PHONE ? 'Mac' : 'iPhone'}: ${when(bothOn())}.` : '')}<div class="stats"><div><b>${dur(tot)}</b>listened</div><div><b>${num(E.length)}</b>songs played</div><div><b>${Math.round((100 * sk) / E.length)}%</b>skipped</div><div><b>${num(E.filter(e => e.r).length)}</b>repeated within a day</div></div>
-  ${lr.length ? `<div class="sect" style="margin-bottom:10px"><h2>What Aura has learned about you</h2></div><ul class="know">${lr.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}<div class="sect"><h2>When you listen</h2></div><div class="heat" role="img" aria-label="Minutes listened by weekday and hour">${heat.map((r, d) => `<span>${dn[d]}</span>${r.map((n, h) => `<i style="--v:${(n / mx).toFixed(2)}" data-tip="${dn[d]} ${h}:00, ${Math.round(n)} min"></i>`).join('')}`).join('')}<span></span>${Array.from({ length: 24 }, (_, h) => `<span>${h % 3 ? '' : h}</span>`).join('')}</div>
+  ${lr.length ? `<div class="sect" style="margin-bottom:10px"><h2>What Aura Player has learned about you</h2></div><ul class="know">${lr.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}<div class="sect"><h2>When you listen</h2></div><div class="heat" role="img" aria-label="Minutes listened by weekday and hour">${heat.map((r, d) => `<span>${dn[d]}</span>${r.map((n, h) => `<i style="--v:${(n / mx).toFixed(2)}" data-tip="${dn[d]} ${h}:00, ${Math.round(n)} min"></i>`).join('')}`).join('')}<span></span>${Array.from({ length: 24 }, (_, h) => `<span>${h % 3 ? '' : h}</span>`).join('')}</div>
   <div class="two">${sec(
     'Most finished songs',
     bars(
@@ -1085,7 +1087,7 @@ async function similar() {
   if (!t) {
     B.innerHTML = empty(
       'Play a song first',
-      'Aura then finds songs like it. This list changes when the song changes.',
+      'Aura Player then finds songs like it. This list changes when the song changes.',
       '<button class="btn go" data-act="play-now">Play something</button>',
     );
     return;
@@ -1133,7 +1135,7 @@ async function taste() {
       .slice(0, 4)
       .map(x => x[1]);
   if (!top.length) {
-    B.innerHTML = empty('Not enough to go on yet', 'Finish or favorite a few songs. Aura will use them to search.');
+    B.innerHTML = empty('Not enough to go on yet', 'Finish or favorite a few songs. Aura Player will use them to search.');
     return;
   }
   B.innerHTML = `<p class="sub" style="margin-bottom:14px">Based on ${top.map(t => esc(t.title)).join(', ')}</p><div id="dres"><p class="sub">Looking online</p></div>`;
@@ -1290,7 +1292,7 @@ function renderNow() {
   $('npF').setAttribute('aria-pressed', f);
   a.style.cssText = t?.art ? `background:url(${t.art})` : t ? tint(t) : '--k:var(--h)';
   a.textContent = t && !t.art ? initial(t.title) : '';
-  document.title = t ? `${t.title} · Aura` : 'Aura';
+  document.title = t ? `${t.title} · Aura Player` : 'Aura Player';
   if (!PHONE) document.body.classList.toggle('has', !!t);
   if (!Full.el.classList.contains('hidden')) t ? Full.fill() : Full.close();
   renderQueue();
@@ -1441,7 +1443,7 @@ function tagBox(id) {
     qa('[data-g]', $('md')).forEach(b => b.setAttribute('aria-pressed', (g || cur) === b.dataset.g));
   };
   modal(
-    `<h2>Mood and genre</h2><p>${esc(t.title)}${gu && !ms.size ? `. Aura thinks it is ${MOODS[gu].n.toLowerCase()}.` : ''}</p><label>Mood, choose any</label><div class="pick">${MK.map(k => `<button class="chip" data-m="${k}">${MOODS[k].n}</button>`).join('')}</div><label>Genre</label><div class="pick">${GN.map(k => `<button class="chip" data-g="${esc(k)}">${esc(k)}</button>`).join('')}</div><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn go" id="tg">Save</button></div>`,
+    `<h2>Mood and genre</h2><p>${esc(t.title)}${gu && !ms.size ? `. Aura Player thinks it is ${MOODS[gu].n.toLowerCase()}.` : ''}</p><label>Mood, choose any</label><div class="pick">${MK.map(k => `<button class="chip" data-m="${k}">${MOODS[k].n}</button>`).join('')}</div><label>Genre</label><div class="pick">${GN.map(k => `<button class="chip" data-g="${esc(k)}">${esc(k)}</button>`).join('')}</div><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn go" id="tg">Save</button></div>`,
     true,
   );
   paint();
@@ -1464,7 +1466,7 @@ function tagBox(id) {
     shut();
     render();
     renderNow();
-    toast('Saved. Aura will use this.');
+    toast('Saved. Aura Player will use this.');
   };
 }
 function editBox(id) {
@@ -1492,7 +1494,7 @@ function settingsBox() {
   modal(`<h2>Settings</h2><div class="opt"><div><strong>Music folder</strong><span>${esc(S.rootName)}, ${pl(n, 'song')}</span></div><button class="btn sm" data-act="rescan">Look again</button><button class="btn sm" id="cM">Change</button></div>
    <div class="opt"><div><strong>Player data</strong><span>In the same folder, in “${SHARE}”.${shareM?.pub?.length ? ` Last saved: ${when(shareM.pub.at(-1)[0])}.` : ''} Google Drive brings it to your iPhone.</span></div></div>
    ${bothOn() ? `<div class="opt"><div><strong>iPhone</strong><span>History, statistics, favorites and playlists are the same on both. Newest from the iPhone: ${when(bothOn())}.</span></div></div>` : ''}<div class="opt"><div><strong>Look</strong></div><div class="pick" style="margin:0"><button class="chip" data-th="dark" aria-pressed="${dark()}">Dark</button><button class="chip" data-th="light" aria-pressed="${!dark()}">Light</button></div></div>
-   <div class="opt"><div><strong>Hearing</strong><span>${Ear.state === 'missing' ? 'The hearing file is missing. Keep the “aura” folder next to this page.' : `Aura has listened to ${num(h)} of ${pl(n, 'song')}.`}</span></div>${h < n && Ear.state !== 'missing' ? `<button class="btn sm" data-act="hear">${Ear.run ? 'Pause' : h ? 'Continue' : 'Start'}</button>` : ''}</div>
+   <div class="opt"><div><strong>Hearing</strong><span>${Ear.state === 'missing' ? 'The hearing file did not load. Reload the page.' : `Aura Player has listened to ${num(h)} of ${pl(n, 'song')}.`}</span></div>${h < n && Ear.state !== 'missing' ? `<button class="btn sm" data-act="hear">${Ear.run ? 'Pause' : h ? 'Continue' : 'Start'}</button>` : ''}</div>
    <div class="opt"><div><strong>Listening history</strong><span>${pl(S.hist.events.length, 'listen')} since ${day(S.hist.startedAt)}.</span></div><button class="btn sm" data-act="clear-hist">Erase</button></div>${
      W.length
        ? `<div class="opt"><div><strong>Your words</strong><span>${W.slice(-6)
@@ -1877,15 +1879,20 @@ const ACT = {
       emptyTrash,
     ),
   'clear-hist': () =>
-    sure('Erase your listening history?', 'Aura forgets every play and skip, and starts learning again from zero.', 'Erase history', () => {
-      S.hist.clearedAt = S.hist.startedAt = Date.now();
-      S.hist.events = [];
-      Brain.events = S.hist.events;
-      Brain.touch();
-      S.mixes.clear();
-      saveHist();
-      render();
-    }),
+    sure(
+      'Erase your listening history?',
+      'Aura Player forgets every play and skip, and starts learning again from zero.',
+      'Erase history',
+      () => {
+        S.hist.clearedAt = S.hist.startedAt = Date.now();
+        S.hist.events = [];
+        Brain.events = S.hist.events;
+        Brain.touch();
+        S.mixes.clear();
+        saveHist();
+        render();
+      },
+    ),
   'srv-check': () => {
     S.srv = null;
     S.disc.simId = S.disc.tasteK = null;
@@ -2020,7 +2027,7 @@ document.addEventListener('click', e => {
     S.data.ai.words[phraseKey(t)] = b.dataset.teach;
     save();
     feel(t);
-    return toast('Aura will remember that');
+    return toast('Aura Player will remember that');
   }
   if ((b = q('[data-lang]'))) return voice(b.dataset.lang);
   if (PHONE && clickP(q)) return;
@@ -2344,7 +2351,7 @@ async function start() {
     loaded();
   }
 }
-// Aura opens without internet, and looks for a new version of itself
+// Aura Player opens without internet, and looks for a new version of itself
 function keepOffline() {
   if (!('serviceWorker' in navigator) || !isSecureContext) return;
   navigator.serviceWorker
@@ -2365,7 +2372,7 @@ function keepOffline() {
   navigator.serviceWorker.addEventListener('message', e => {
     if (e.data !== 'new') return;
     if (!PHONE && isOpen() && au.paused && performance.now() < 6e4) return location.reload(); // just opened and nothing plays: a computer goes on with the new version by itself
-    toast('A new version of Aura is ready', '', ['Open it', () => location.reload()]);
+    toast('A new version of Aura Player is ready', '', ['Open it', () => location.reload()]);
   });
 }
 // The window became narrow or wide: the computer player changes its layout right away
