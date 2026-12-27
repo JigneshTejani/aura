@@ -2270,6 +2270,11 @@ function listenP() {
     'touchmove',
     e => {
       if (y0 === null) return;
+      if (Swipe.on) {
+        dy = 0; // sideways: the next song, not closing
+        F.style.transform = '';
+        return;
+      }
       dy = e.touches[0].clientY - y0;
       if (dy > 6) {
         F.style.transition = 'none';

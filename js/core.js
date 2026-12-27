@@ -1961,8 +1961,9 @@ function next(why = 'user', fade = 0) {
   load(S.queue[n], why === 'user' ? 'user' : 'ended', fade);
   renderQueue();
 }
-function prev() {
-  if (au.currentTime > 3) {
+// Previous starts the song again when it has played for a while. With "always" it goes to the song before in any case.
+function prev(always) {
+  if (always !== true && au.currentTime > 3) {
     seekTo(0);
     return;
   }

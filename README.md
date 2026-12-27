@@ -18,7 +18,7 @@ A music player for the songs in your own Google Drive. One code for the Mac and 
 | `js/core.js` | Library, saving, playing, equalizer |
 | `js/share.js` | Keeps the player data the same on the Mac and the iPhone |
 | `js/phone.js` | Only for the iPhone: Google Drive, saved songs, lock screen |
-| `js/look.js` | Now playing, artists, albums, genres, equalizer page |
+| `js/look.js` | Now playing and its swipe, artists, albums, genres, equalizer page |
 | `js/ui.js` | Pages, menus, buttons and the start |
 | `sw.js` | Opens Aura Player without internet and finds new versions |
 | `assets/` | Logo, fonts, and the small neural network that listens to songs |

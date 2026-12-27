@@ -2781,6 +2781,9 @@ ul.grid .row .ts {
 .card {
   align-self: center;
   position: relative;
+  touch-action: pan-y; /* sideways changes the song */
+  -webkit-user-select: none;
+  user-select: none;
   width: min(86vh, 46vw);
   aspect-ratio: 1;
   border-radius: 34px;

@@ -1068,6 +1068,7 @@ const Full = {
     paintCovers(e);
     paintSeek();
     renderBtns();
+    Swipe.enter();
   },
   paint(C) {
     const c = i => C[i % C.length],
@@ -1102,6 +1103,103 @@ const Full = {
     if (!au.paused || lv > 0 || still > 0.004 || pull) this.raf = requestAnimationFrame(t => this.frame(t));
   },
 };
+
+// ---------------- Swipe the big picture: to the left for the next song, to the right for the one before
+const Swipe = {
+  on: false, // a finger moves the picture right now
+  side: 0, // the new picture comes from here: 1 is right, -1 is left
+  far: c => (SLIM ? innerWidth : c.offsetWidth * 0.45),
+  put(c, x, ms) {
+    c.style.transition = ms ? `transform ${ms}ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity ${ms}ms` : 'none';
+    c.style.transform = x ? `translateX(${x}px) rotate(${(x / 40).toFixed(2)}deg)` : '';
+    c.style.opacity = x ? Math.max(0, 1 - Math.abs(x) / this.far(c)) : '';
+  },
+  change(forward) {
+    const c = Full.el.querySelector('.card'),
+      go = () => (forward ? next('user') : prev(true));
+    if (!c || calm.matches) return go();
+    this.side = forward ? 1 : -1;
+    this.was = S.cur;
+    this.put(c, -this.side * this.far(c), 160);
+    setTimeout(go, 130);
+    clearTimeout(this.back);
+    this.back = setTimeout(() => {
+      const c = Full.el.querySelector('.card');
+      if (this.side && c) this.put(c, 0, 250); // there is no other song: the same picture comes back
+      this.side = 0;
+    }, 1200);
+  },
+  // Full.fill calls this: the picture of the new song comes in
+  enter() {
+    const c = Full.el.querySelector('.card');
+    if (!this.side || !c || S.cur === this.was) return;
+    this.put(c, this.side * this.far(c));
+    this.side = 0;
+    c.getBoundingClientRect(); // so that it really starts there
+    this.put(c, 0, 320);
+  },
+};
+{
+  const F = Full.el;
+  let s = null, // where the finger went down
+    skip = false;
+  F.addEventListener('pointerdown', e => {
+    const c = e.target.closest('.card');
+    s =
+      c && !e.button && e.isPrimary && !e.target.closest('button')
+        ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, c }
+        : null;
+  });
+  F.addEventListener('pointermove', e => {
+    if (!s || e.pointerId !== s.id) return;
+    const dx = e.clientX - s.x,
+      dy = e.clientY - s.y;
+    if (!Swipe.on) {
+      if (Math.abs(dx) < 9 && Math.abs(dy) < 9) return;
+      if (Math.abs(dy) > Math.abs(dx)) return void (s = null); // up or down is not for us
+      Swipe.on = true;
+      s.c.setPointerCapture(s.id);
+    }
+    Swipe.put(s.c, dx);
+  });
+  const end = e => {
+    if (!s || e.pointerId !== s.id) return;
+    const { c, x, t } = s,
+      dx = e.clientX - x,
+      w = Math.abs(dx),
+      fast = w / Math.max(1, e.timeStamp - t);
+    s = null;
+    if (!Swipe.on) return;
+    Swipe.on = false;
+    skip = true; // a swipe is not a click on the picture
+    setTimeout(() => (skip = false), 80);
+    if (e.type === 'pointerup' && (w > c.offsetWidth * 0.22 || (w > 28 && fast > 0.45))) Swipe.change(dx < 0);
+    else Swipe.put(c, 0, 260);
+  };
+  F.addEventListener('pointerup', end);
+  F.addEventListener('pointercancel', end);
+  F.addEventListener('click', e => skip && (e.preventDefault(), e.stopPropagation()), true);
+  // The same with two fingers on the trackpad of a Mac
+  let sum = 0,
+    last = 0,
+    hold = 0;
+  F.addEventListener(
+    'wheel',
+    e => {
+      if (!e.target.closest('.card') || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault(); // else the browser goes back one page
+      const now = e.timeStamp;
+      if (now < hold) return void (hold = Math.max(hold, now + 90)); // still the same movement
+      sum = now - last > 150 ? e.deltaX : sum + e.deltaX;
+      last = now;
+      if (Math.abs(sum) < 60) return;
+      hold = now + 500;
+      Swipe.change(sum > 0);
+      sum = 0;
+    },
+    { passive: false },
+  );
+}
 const a0Far = () => !!$('a0').webkitCurrentPlaybackTargetIsWireless;
 if (AIR)
   $('a0').addEventListener('webkitcurrentplaybacktargetiswirelesschanged', () =>
